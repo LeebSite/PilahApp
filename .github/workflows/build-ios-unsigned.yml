@@ -1,0 +1,40 @@
+name: Build iOS unsigned IPA
+
+# Build IPA tanpa tanda tangan untuk sideload gratis (AltStore/SideStore)
+# dengan Apple ID biasa. Jalankan manual dari tab Actions.
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx expo prebuild --platform ios --no-install
+      - name: Install CocoaPods
+        working-directory: ios
+        run: pod install
+      - name: Build unsigned app
+        run: |
+          xcodebuild \
+            -workspace ios/Pilah.xcworkspace \
+            -scheme Pilah \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Pilah.app Payload/
+          zip -qr Pilah-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pilah-unsigned-ipa
+          path: Pilah-unsigned.ipa
