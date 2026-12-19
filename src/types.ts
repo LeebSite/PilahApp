@@ -2,6 +2,8 @@ export type CategoryId = 'video-terbesar' | 'screenshot' | 'foto-terlama' | 'sem
 
 export type Decision = 'keep' | 'skip' | 'trash';
 
+export type SessionMode = 'new' | 'review';
+
 export type MediaItem = {
   id: string;
   filename: string | null;
@@ -21,4 +23,7 @@ export type StorageInfo = {
   photoCount: number;
   videoCount: number;
   screenshotCount: number;
+  remainingPhotoCount: number;
+  remainingVideoCount: number;
+  remainingScreenshotCount: number;
 };

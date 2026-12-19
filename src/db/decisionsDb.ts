@@ -117,6 +117,18 @@ export function removeDecisions(assetIds: string[]): void {
   });
 }
 
+export function countReviewDecisions(): number {
+  const row = getDb().getFirstSync<{ total: number }>(
+    "SELECT COUNT(*) AS total FROM decisions WHERE decision IN ('keep', 'skip')",
+  );
+  return row?.total ?? 0;
+}
+
+export function resetReviewDecisions(): number {
+  const result = getDb().runSync("DELETE FROM decisions WHERE decision IN ('keep', 'skip')");
+  return result.changes;
+}
+
 export function loadTrashItems(): MediaItem[] {
   const rows = getDb().getAllSync<Row>(
     "SELECT * FROM decisions WHERE decision = 'trash' ORDER BY decided_at ASC",

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { isExcludedFromSession, makeDecisionRecord, SKIP_SNOOZE_DAYS } from '../src/lib/decisions';
-import { formatBytes, formatDuration, totalKnownBytes } from '../src/lib/format';
+import { formatBytes, formatDate, formatDuration, totalKnownBytes } from '../src/lib/format';
 
 test('formatBytes memakai satuan yang mudah dibaca', () => {
   assert.equal(formatBytes(512), '512 B');
@@ -40,4 +40,17 @@ test('lewati muncul lagi setelah masa tunda habis', () => {
   assert.equal(isExcludedFromSession(record, now), true);
   const afterSnooze = now + (SKIP_SNOOZE_DAYS + 1) * 24 * 60 * 60 * 1000;
   assert.equal(isExcludedFromSession(record, afterSnooze), false);
+});
+
+
+test('mode tinjau ulang menampilkan lagi simpan dan lewati, bukan keranjang', () => {
+  const now = Date.now();
+  assert.equal(isExcludedFromSession(makeDecisionRecord('keep', now), now, 'review'), false);
+  assert.equal(isExcludedFromSession(makeDecisionRecord('skip', now), now, 'review'), false);
+  assert.equal(isExcludedFromSession(makeDecisionRecord('trash', now), now, 'review'), true);
+});
+
+test('formatDate menerima timestamp milidetik dari galeri', () => {
+  assert.match(formatDate(Date.UTC(2025, 10, 19)), /2025/);
+  assert.match(formatDate(Date.UTC(2025, 10, 19) / 1000), /2025/);
 });

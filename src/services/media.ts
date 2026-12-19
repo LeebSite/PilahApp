@@ -13,7 +13,7 @@ import {
 } from 'expo-media-library';
 
 import { isExcludedFromSession, type DecisionRecord } from '../lib/decisions';
-import type { CategoryId, MediaItem, StorageInfo } from '../types';
+import type { CategoryId, MediaItem, SessionMode, StorageInfo } from '../types';
 
 export const SESSION_LIMIT = 50;
 const CANDIDATE_LIMIT = 200;
@@ -64,9 +64,16 @@ function toMediaItem(metadata: AssetMetadata): MediaItem | null {
   };
 }
 
-export async function loadStorageInfo(): Promise<StorageInfo> {
+export async function loadStorageInfo(
+  decisions: Map<string, DecisionRecord> = new Map(),
+  now = Date.now(),
+): Promise<StorageInfo> {
   let photoCount = 0;
   let videoCount = 0;
+  let screenshotCount = 0;
+  let remainingPhotoCount = 0;
+  let remainingVideoCount = 0;
+  let remainingScreenshotCount = 0;
   let offset = 0;
 
   for (;;) {
@@ -76,22 +83,20 @@ export async function loadStorageInfo(): Promise<StorageInfo> {
       .offset(offset)
       .exeForMetadata();
     for (const asset of page) {
-      if (asset.mediaType === MediaType.IMAGE) photoCount += 1;
-      else if (asset.mediaType === MediaType.VIDEO) videoCount += 1;
+      const remaining = !isExcludedFromSession(decisions.get(asset.id), now);
+      const screenshot = asset.mediaSubtypes?.includes(MediaSubtype.SCREENSHOT) ?? false;
+      if (asset.mediaType === MediaType.IMAGE) {
+        photoCount += 1;
+        if (remaining) remainingPhotoCount += 1;
+      } else if (asset.mediaType === MediaType.VIDEO) {
+        videoCount += 1;
+        if (remaining) remainingVideoCount += 1;
+      }
+      if (screenshot) {
+        screenshotCount += 1;
+        if (remaining) remainingScreenshotCount += 1;
+      }
     }
-    if (page.length < COUNT_PAGE_SIZE) break;
-    offset += page.length;
-  }
-
-  let screenshotCount = 0;
-  offset = 0;
-  for (;;) {
-    const page = await new Query()
-      .contains(AssetField.MEDIA_SUBTYPES, MediaSubtype.SCREENSHOT)
-      .limit(COUNT_PAGE_SIZE)
-      .offset(offset)
-      .exeForMetadata();
-    screenshotCount += page.length;
     if (page.length < COUNT_PAGE_SIZE) break;
     offset += page.length;
   }
@@ -102,31 +107,38 @@ export async function loadStorageInfo(): Promise<StorageInfo> {
     photoCount,
     videoCount,
     screenshotCount,
+    remainingPhotoCount,
+    remainingVideoCount,
+    remainingScreenshotCount,
   };
 }
 
-function categoryQuery(category: CategoryId): Query {
+function categoryQuery(category: CategoryId, offset = 0): Query {
   switch (category) {
     case 'video-terbesar':
       return new Query()
         .eq(AssetField.MEDIA_TYPE, MediaType.VIDEO)
         .orderBy({ key: AssetField.DURATION, ascending: false })
-        .limit(CANDIDATE_LIMIT);
+        .limit(CANDIDATE_LIMIT)
+        .offset(offset);
     case 'screenshot':
       return new Query()
         .contains(AssetField.MEDIA_SUBTYPES, MediaSubtype.SCREENSHOT)
         .orderBy({ key: AssetField.CREATION_TIME, ascending: false })
-        .limit(CANDIDATE_LIMIT);
+        .limit(CANDIDATE_LIMIT)
+        .offset(offset);
     case 'foto-terlama':
       return new Query()
         .eq(AssetField.MEDIA_TYPE, MediaType.IMAGE)
         .orderBy({ key: AssetField.CREATION_TIME, ascending: true })
-        .limit(CANDIDATE_LIMIT);
+        .limit(CANDIDATE_LIMIT)
+        .offset(offset);
     case 'semua-media':
       return new Query()
         .within(AssetField.MEDIA_TYPE, [MediaType.IMAGE, MediaType.VIDEO])
         .orderBy({ key: AssetField.CREATION_TIME, ascending: false })
-        .limit(CANDIDATE_LIMIT);
+        .limit(CANDIDATE_LIMIT)
+        .offset(offset);
   }
 }
 
@@ -185,24 +197,43 @@ async function mapWithConcurrency<T>(
 export async function loadSessionItems(
   category: CategoryId,
   decisions: Map<string, DecisionRecord>,
+  mode: SessionMode = 'new',
   now = Date.now(),
 ): Promise<MediaItem[]> {
-  const metadata = await categoryQuery(category).exeForMetadata();
-  const candidates = metadata
-    .map(toMediaItem)
-    .filter((item): item is MediaItem => item != null)
-    .filter((item) => !isExcludedFromSession(decisions.get(item.id), now));
+  const target = category === 'video-terbesar' ? CANDIDATE_LIMIT : SESSION_LIMIT;
+  const candidates: MediaItem[] = [];
+  let offset = 0;
+
+  for (;;) {
+    const metadata = await categoryQuery(category, offset).exeForMetadata();
+    for (const item of metadata.map(toMediaItem)) {
+      if (item && !isExcludedFromSession(decisions.get(item.id), now, mode)) {
+        candidates.push(item);
+      }
+    }
+    offset += metadata.length;
+    if (metadata.length < CANDIDATE_LIMIT) break;
+    if (mode === 'new' && candidates.length >= target) break;
+  }
+
+  const ordered =
+    mode === 'review'
+      ? [...candidates].sort(
+          (a, b) =>
+            (decisions.get(a.id)?.decidedAt ?? 0) - (decisions.get(b.id)?.decidedAt ?? 0),
+        )
+      : candidates;
 
   if (category === 'video-terbesar') {
-    const toCheck = candidates.slice(0, VIDEO_SIZE_CHECK_LIMIT);
+    const toCheck = ordered.slice(0, VIDEO_SIZE_CHECK_LIMIT);
     const checked = await mapWithConcurrency(toCheck, 3, resolveItemSize);
-    const rest = candidates.slice(VIDEO_SIZE_CHECK_LIMIT);
+    const rest = ordered.slice(VIDEO_SIZE_CHECK_LIMIT, CANDIDATE_LIMIT);
     return [...checked, ...rest]
       .sort((a, b) => (b.sizeBytes ?? -1) - (a.sizeBytes ?? -1))
       .slice(0, SESSION_LIMIT);
   }
 
-  return candidates.slice(0, SESSION_LIMIT);
+  return ordered.slice(0, SESSION_LIMIT);
 }
 
 export async function resolveVideoUri(item: MediaItem): Promise<string> {

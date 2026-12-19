@@ -3,17 +3,19 @@ import { RedHatText_600SemiBold, RedHatText_700Bold } from '@expo-google-fonts/r
 import { SourceCodePro_500Medium } from '@expo-google-fonts/source-code-pro';
 import { useFonts } from 'expo-font';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { StatusBar, StyleSheet } from 'react-native';
+import { Alert, StatusBar, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { GhostButton, StateView } from './src/components/ui';
 import {
+  countReviewDecisions,
   countTrash,
   loadDecisionRecords,
   loadTrashItems,
   removeDecision,
   removeDecisions,
+  resetReviewDecisions,
   saveDecision,
   updateDecisionSize,
 } from './src/db/decisionsDb';
@@ -33,7 +35,7 @@ import {
   type PermissionState,
 } from './src/services/media';
 import { useTheme } from './src/theme';
-import type { CategoryId, Decision, MediaItem, StorageInfo } from './src/types';
+import type { CategoryId, Decision, MediaItem, SessionMode, StorageInfo } from './src/types';
 
 const CATEGORY_TITLES: Record<CategoryId, string> = {
   'video-terbesar': 'Video terbesar',
@@ -66,14 +68,20 @@ export default function App() {
   const [sessionItems, setSessionItems] = useState<MediaItem[]>([]);
   const [sessionLoading, setSessionLoading] = useState<string | null>(null);
   const [sessionError, setSessionError] = useState<string | null>(null);
+  const [sessionMode, setSessionMode] = useState<SessionMode>('new');
+  const [reviewDecisionCount, setReviewDecisionCount] = useState(0);
   const enrichToken = useRef(0);
 
   const refreshDashboard = useCallback(async () => {
     setDashboardError(null);
     try {
-      const [info, trash] = await Promise.all([loadStorageInfo(), Promise.resolve(loadTrashItems())]);
+      const [info, trash] = await Promise.all([
+        loadStorageInfo(loadDecisionRecords()),
+        Promise.resolve(loadTrashItems()),
+      ]);
       setStorage(info);
       setTrashItems(trash);
+      setReviewDecisionCount(countReviewDecisions());
     } catch {
       setDashboardError(
         'Pilah tidak bisa membaca galeri saat ini. Periksa izin foto, lalu coba lagi.',
@@ -151,8 +159,12 @@ export default function App() {
     setSessionLoading(CATEGORY_TITLES[category]);
     setSessionError(null);
     try {
-      const items = await loadSessionItems(category, loadDecisionRecords());
-      setSessionTitle(CATEGORY_TITLES[category]);
+      const items = await loadSessionItems(category, loadDecisionRecords(), sessionMode);
+      setSessionTitle(
+        sessionMode === 'review'
+          ? `${CATEGORY_TITLES[category]} · Tinjau ulang`
+          : CATEGORY_TITLES[category],
+      );
       setSessionItems(items);
       setScreen('swipe');
       enrichItems(items, (updated) => {
@@ -172,8 +184,27 @@ export default function App() {
     }
   };
 
+  const handleResetDecisions = () => {
+    Alert.alert(
+      'Reset keputusan?',
+      'Semua tanda Simpan dan Lewati dihapus, jadi itemnya muncul lagi sebagai belum ditinjau. Keranjang peninjauan dan foto aslimu tidak berubah.',
+      [
+        { text: 'Batal', style: 'cancel' },
+        {
+          text: 'Reset',
+          style: 'destructive',
+          onPress: () => {
+            resetReviewDecisions();
+            void refreshDashboard();
+          },
+        },
+      ],
+    );
+  };
+
   const handleDecision = (item: MediaItem, decision: Decision) => {
     saveDecision(item, decision);
+    setReviewDecisionCount(countReviewDecisions());
     if (decision === 'trash') {
       setTrashItems((previous) =>
         previous.some((entry) => entry.id === item.id) ? previous : [...previous, item],
@@ -257,7 +288,11 @@ export default function App() {
               loading
               icon="images-outline"
               title={`Menyiapkan sesi ${sessionLoading}`}
-              message="Mengambil item yang belum pernah kamu putuskan. Ukuran file dihitung terbatas agar galeri tidak dibebani."
+              message={
+                sessionMode === 'review'
+                  ? 'Mengambil item termasuk yang sudah Simpan atau Lewati, mulai dari keputusan paling lama.'
+                  : 'Mengambil item yang belum pernah kamu putuskan, termasuk melewati 200 item pertama bila perlu.'
+              }
             />
           </SafeAreaView>
         ) : sessionError ? (
@@ -302,9 +337,13 @@ export default function App() {
             limitedAccess={permission.accessPrivileges === 'limited'}
             error={dashboardError}
             onRetry={() => void refreshDashboard()}
+            mode={sessionMode}
+            reviewDecisionCount={reviewDecisionCount}
+            onModeChange={setSessionMode}
             onSelectCategory={(category) => void handleSelectCategory(category)}
             onOpenTrash={openTrash}
             onLimitedPicker={() => void handleLimitedPicker()}
+            onResetDecisions={handleResetDecisions}
           />
         )}
       </SafeAreaProvider>

@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { GhostButton, StateView } from '../components/ui';
 import { formatBytes } from '../lib/format';
 import { fonts, useTheme } from '../theme';
-import type { CategoryId, StorageInfo } from '../types';
+import type { CategoryId, SessionMode, StorageInfo } from '../types';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -16,18 +16,26 @@ export function DashboardScreen({
   limitedAccess,
   error,
   onRetry,
+  mode,
+  reviewDecisionCount,
+  onModeChange,
   onSelectCategory,
   onOpenTrash,
   onLimitedPicker,
+  onResetDecisions,
 }: {
   storage: StorageInfo | null;
   trashCount: number;
   limitedAccess: boolean;
   error: string | null;
+  mode: SessionMode;
+  reviewDecisionCount: number;
   onRetry: () => void;
+  onModeChange: (mode: SessionMode) => void;
   onSelectCategory: (category: CategoryId) => void;
   onOpenTrash: () => void;
   onLimitedPicker: () => void;
+  onResetDecisions: () => void;
 }) {
   const theme = useTheme();
 
@@ -71,7 +79,7 @@ export function DashboardScreen({
       title: 'Video terbesar',
       subtitle: 'Paling cepat membebaskan ruang',
       icon: 'videocam-outline',
-      count: `${formatCount(storage.videoCount)} video`,
+      count: `${formatCount(storage.remainingVideoCount)} belum · ${formatCount(storage.videoCount)} video`,
       priority: true,
     },
     {
@@ -79,21 +87,21 @@ export function DashboardScreen({
       title: 'Screenshot',
       subtitle: 'Tangkapan layar terbaru dulu',
       icon: 'phone-portrait-outline',
-      count: `${formatCount(storage.screenshotCount)} item`,
+      count: `${formatCount(storage.remainingScreenshotCount)} belum · ${formatCount(storage.screenshotCount)} item`,
     },
     {
       id: 'foto-terlama',
       title: 'Foto terlama',
       subtitle: 'Mulai dari yang paling lama',
       icon: 'time-outline',
-      count: `${formatCount(storage.photoCount)} foto`,
+      count: `${formatCount(storage.remainingPhotoCount)} belum · ${formatCount(storage.photoCount)} foto`,
     },
     {
       id: 'semua-media',
       title: 'Semua media',
       subtitle: 'Foto dan video terbaru',
       icon: 'images-outline',
-      count: `${formatCount(storage.photoCount + storage.videoCount)} item`,
+      count: `${formatCount(storage.remainingPhotoCount + storage.remainingVideoCount)} belum · ${formatCount(storage.photoCount + storage.videoCount)} item`,
     },
   ];
 
@@ -138,8 +146,9 @@ export function DashboardScreen({
               />
             </View>
             <Text style={[styles.storageNote, { color: theme.heroMuted }]}>
-              {formatCount(storage.photoCount)} foto · {formatCount(storage.videoCount)} video
-              {limitedAccess ? ' · akses terbatas' : ''}
+              {formatCount(storage.photoCount)} foto · {formatCount(storage.videoCount)} video ·{' '}
+              {formatCount(storage.remainingPhotoCount + storage.remainingVideoCount)} belum
+              ditinjau{limitedAccess ? ' · akses terbatas' : ''}
             </Text>
           </View>
         </View>
@@ -172,6 +181,41 @@ export function DashboardScreen({
 
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: theme.text }]}>Mulai sesi bersih-bersih</Text>
+          <View style={[styles.modeSwitch, { backgroundColor: theme.surfaceContainer }]}>
+            {(
+              [
+                { id: 'new', label: 'Belum ditinjau' },
+                { id: 'review', label: 'Tinjau ulang' },
+              ] as const
+            ).map((option) => {
+              const active = mode === option.id;
+              return (
+                <Pressable
+                  key={option.id}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  accessibilityLabel={`Mode ${option.label}`}
+                  onPress={() => onModeChange(option.id)}
+                  style={[
+                    styles.modeOption,
+                    active ? { backgroundColor: theme.primary } : null,
+                  ]}>
+                  <Text
+                    style={[
+                      styles.modeLabel,
+                      { color: active ? theme.onPrimary : theme.textMuted },
+                    ]}>
+                    {option.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          <Text style={[styles.modeNote, { color: theme.textMuted }]}>
+            {mode === 'review'
+              ? 'Item yang sudah Simpan atau Lewati muncul lagi, keputusan lama bisa kamu ubah. Item di keranjang tetap tidak ditampilkan.'
+              : 'Hanya item yang belum kamu putuskan. Simpan dan Buang tidak muncul lagi, Lewati kembali setelah 7 hari.'}
+          </Text>
           {categories.map((category, index) => (
             <Pressable
               key={category.id}
@@ -231,6 +275,14 @@ export function DashboardScreen({
             </Pressable>
           ))}
         </View>
+
+        {reviewDecisionCount > 0 ? (
+          <GhostButton
+            label={`Reset ${formatCount(reviewDecisionCount)} keputusan Simpan dan Lewati`}
+            icon="refresh-outline"
+            onPress={onResetDecisions}
+          />
+        ) : null}
 
         {limitedAccess ? (
           <GhostButton
@@ -303,6 +355,22 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     marginBottom: 8,
   },
+  modeSwitch: {
+    flexDirection: 'row',
+    borderRadius: 999,
+    padding: 4,
+    marginBottom: 8,
+  },
+  modeOption: {
+    flex: 1,
+    minHeight: 44,
+    borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+  },
+  modeLabel: { fontFamily: fonts.bodySemi, fontSize: 14 },
+  modeNote: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, marginBottom: 12 },
   categoryPriority: {
     minHeight: 72,
     borderRadius: 20,

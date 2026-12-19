@@ -23,13 +23,14 @@ export function formatDuration(seconds: number | null | undefined): string {
   return hours > 0 ? `${hours}:${mm}:${ss}` : `${mm}:${ss}`;
 }
 
-export function formatDate(timestampSeconds: number | null | undefined): string {
-  if (!timestampSeconds) return 'Tanggal tidak diketahui';
+export function formatDate(timestamp: number | null | undefined): string {
+  if (!timestamp) return 'Tanggal tidak diketahui';
+  const milliseconds = timestamp > 100_000_000_000 ? timestamp : timestamp * 1000;
   return new Intl.DateTimeFormat('id-ID', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
-  }).format(new Date(timestampSeconds * 1000));
+  }).format(new Date(milliseconds));
 }
 
 export function totalKnownBytes(items: { sizeBytes: number | null }[]): {
