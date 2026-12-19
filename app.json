@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "android": {
+      "package": "id.leebsite.pilah"
+    },
+    "ios": {
+      "bundleIdentifier": "id.leebsite.pilah",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Pilah memakai akses galeri untuk menampilkan pratinjau foto dan video yang ingin kamu tinjau dan hapus. Foto tidak diunggah ke mana pun."
+      },
+      "supportsTablet": false
+    },
+    "name": "Pilah",
+    "orientation": "portrait",
+    "plugins": [
+      [
+        "expo-media-library",
+        {
+          "isAccessMediaLocationEnabled": false,
+          "photosPermission": "Pilah memakai akses galeri untuk menampilkan pratinjau foto dan video yang ingin kamu tinjau dan hapus. Foto tidak diunggah ke mana pun.",
+          "savePhotosPermission": "Pilah tidak menyimpan foto baru ke galeri kamu."
+        }
+      ],
+      "expo-sqlite",
+      "expo-video",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#064E3B"
+        }
+      ]
+    ],
+    "scheme": "pilah",
+    "slug": "pilah",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "version": "0.2.0"
+  }
+}
