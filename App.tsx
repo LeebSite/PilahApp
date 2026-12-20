@@ -12,7 +12,9 @@ import {
   countReviewDecisions,
   countTrash,
   loadDecisionRecords,
+  loadStats,
   loadTrashItems,
+  recordDeletions,
   removeDecision,
   removeDecisions,
   resetReviewDecisions,
@@ -20,12 +22,16 @@ import {
   updateDecisionSize,
 } from './src/db/decisionsDb';
 import { DashboardScreen } from './src/screens/DashboardScreen';
+import { DuplicatesScreen } from './src/screens/DuplicatesScreen';
+import type { DuplicateGroup } from './src/lib/duplicates';
+import type { PilahStats } from './src/lib/stats';
 import { PermissionScreen } from './src/screens/PermissionScreen';
 import { ReviewScreen } from './src/screens/ReviewScreen';
 import { SwipeScreen } from './src/screens/SwipeScreen';
 import {
   checkPermission,
   deleteItems,
+  loadDuplicateGroups,
   loadSessionItems,
   loadStorageInfo,
   openLimitedPicker,
@@ -42,9 +48,14 @@ const CATEGORY_TITLES: Record<CategoryId, string> = {
   screenshot: 'Screenshot',
   'foto-terlama': 'Foto terlama',
   'semua-media': 'Semua media',
+  'rekaman-layar': 'Rekaman layar',
+  'media-whatsapp': 'Media WhatsApp',
+  unduhan: 'Unduhan dan simpan',
+  'gambar-kecil': 'Gambar kecil',
+  'video-panjang': 'Video panjang',
 };
 
-type Screen = 'dashboard' | 'swipe' | 'review';
+type Screen = 'dashboard' | 'swipe' | 'review' | 'duplicates';
 
 export default function App() {
   const theme = useTheme();
@@ -70,6 +81,11 @@ export default function App() {
   const [sessionError, setSessionError] = useState<string | null>(null);
   const [sessionMode, setSessionMode] = useState<SessionMode>('new');
   const [reviewDecisionCount, setReviewDecisionCount] = useState(0);
+  const [stats, setStats] = useState<PilahStats | null>(null);
+  const [duplicateGroups, setDuplicateGroups] = useState<DuplicateGroup[]>([]);
+  const [duplicateScanned, setDuplicateScanned] = useState(0);
+  const [duplicateTruncated, setDuplicateTruncated] = useState(false);
+  const [duplicateProgress, setDuplicateProgress] = useState<string | null>(null);
   const enrichToken = useRef(0);
 
   const refreshDashboard = useCallback(async () => {
@@ -82,6 +98,7 @@ export default function App() {
       setStorage(info);
       setTrashItems(trash);
       setReviewDecisionCount(countReviewDecisions());
+      setStats(loadStats());
     } catch {
       setDashboardError(
         'Pilah tidak bisa membaca galeri saat ini. Periksa izin foto, lalu coba lagi.',
@@ -184,6 +201,31 @@ export default function App() {
     }
   };
 
+
+  const handleOpenDuplicates = async () => {
+    setDuplicateProgress('Memindai galeri untuk duplikat dan foto mirip.');
+    setSessionError(null);
+    try {
+      const result = await loadDuplicateGroups(loadDecisionRecords(), setDuplicateProgress);
+      setDuplicateGroups(result.groups);
+      setDuplicateScanned(result.scannedCount);
+      setDuplicateTruncated(result.truncated);
+      setScreen('duplicates');
+    } catch {
+      setSessionError(
+        'Pemindaian duplikat tidak selesai. Galeri mungkin berubah atau izin foto dicabut. Coba lagi dari dashboard.',
+      );
+    } finally {
+      setDuplicateProgress(null);
+    }
+  };
+
+  const handleMarkDuplicateGroup = (group: DuplicateGroup) => {
+    for (const item of group.items) {
+      handleDecision(item, item.id === group.suggestedKeepId ? 'keep' : 'trash');
+    }
+  };
+
   const handleResetDecisions = () => {
     Alert.alert(
       'Reset keputusan?',
@@ -241,6 +283,7 @@ export default function App() {
     setTrashMessage(null);
     try {
       await deleteItems(trashItems);
+      recordDeletions(trashItems);
       removeDecisions(trashItems.map((item) => item.id));
       setTrashItems([]);
       setTrashMessage(
@@ -295,6 +338,15 @@ export default function App() {
               }
             />
           </SafeAreaView>
+        ) : duplicateProgress ? (
+          <SafeAreaView style={[styles.root, { backgroundColor: theme.background }]}>
+            <StateView
+              loading
+              icon="copy-outline"
+              title="Memindai duplikat dan mirip"
+              message={duplicateProgress}
+            />
+          </SafeAreaView>
         ) : sessionError ? (
           <SafeAreaView style={[styles.root, { backgroundColor: theme.background }]}>
             <StateView icon="alert-circle-outline" title="Sesi gagal dimuat" message={sessionError}>
@@ -318,6 +370,18 @@ export default function App() {
             }}
             onOpenTrash={openTrash}
           />
+        ) : screen === 'duplicates' ? (
+          <DuplicatesScreen
+            groups={duplicateGroups}
+            scannedCount={duplicateScanned}
+            truncated={duplicateTruncated}
+            onMarkGroup={handleMarkDuplicateGroup}
+            onOpenTrash={openTrash}
+            onBack={() => {
+              setScreen('dashboard');
+              void refreshDashboard();
+            }}
+          />
         ) : screen === 'review' ? (
           <ReviewScreen
             items={trashItems}
@@ -333,6 +397,7 @@ export default function App() {
         ) : (
           <DashboardScreen
             storage={storage}
+            stats={stats}
             trashCount={trashItems.length || countTrash()}
             limitedAccess={permission.accessPrivileges === 'limited'}
             error={dashboardError}
@@ -341,6 +406,7 @@ export default function App() {
             reviewDecisionCount={reviewDecisionCount}
             onModeChange={setSessionMode}
             onSelectCategory={(category) => void handleSelectCategory(category)}
+            onOpenDuplicates={() => void handleOpenDuplicates()}
             onOpenTrash={openTrash}
             onLimitedPicker={() => void handleLimitedPicker()}
             onResetDecisions={handleResetDecisions}

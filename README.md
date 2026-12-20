@@ -22,7 +22,10 @@ Batas Apple ID gratis: aplikasi berhenti terbuka setelah 7 hari kalau tidak di-r
 
 ## Fitur
 
+- Deteksi duplikat persis (dikonfirmasi hash isi file) dan foto mirip jepretan beruntun, dengan saran satu foto yang disimpan dan sisanya ditandai ke keranjang.
 - Dashboard storage: total dan sisa ruang perangkat, jumlah foto dan video, serta kategori sesi seperti screenshot dan video terbesar.
+- Kategori sampah cerdas dari metadata galeri: rekaman layar, media album WhatsApp, album unduhan dan simpan, gambar beresolusi kecil, dan video berdurasi 5 menit atau lebih.
+- Statistik hasil: ruang yang sudah dibebaskan dari penghapusan lewat Pilah, jumlah item yang sudah dipilah, sisa belum ditinjau, dan isi keranjang.
 - Sesi swipe dengan progress, indikator ditandai buang, kartu berikutnya mengintip, dan undo.
 - Keranjang peninjauan: tinjau ulang keputusan, lihat total ruang yang akan lega, lalu hapus sekaligus per batch.
 - Reset keputusan Simpan dan Lewati bila ingin memilah ulang dari awal.

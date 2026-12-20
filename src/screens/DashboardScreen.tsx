@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { GhostButton, StateView } from '../components/ui';
 import { formatBytes } from '../lib/format';
+import type { PilahStats } from '../lib/stats';
 import { fonts, useTheme } from '../theme';
 import type { CategoryId, SessionMode, StorageInfo } from '../types';
 
@@ -12,6 +13,7 @@ type IconName = ComponentProps<typeof Ionicons>['name'];
 
 export function DashboardScreen({
   storage,
+  stats,
   trashCount,
   limitedAccess,
   error,
@@ -20,11 +22,13 @@ export function DashboardScreen({
   reviewDecisionCount,
   onModeChange,
   onSelectCategory,
+  onOpenDuplicates,
   onOpenTrash,
   onLimitedPicker,
   onResetDecisions,
 }: {
   storage: StorageInfo | null;
+  stats: PilahStats | null;
   trashCount: number;
   limitedAccess: boolean;
   error: string | null;
@@ -33,6 +37,7 @@ export function DashboardScreen({
   onRetry: () => void;
   onModeChange: (mode: SessionMode) => void;
   onSelectCategory: (category: CategoryId) => void;
+  onOpenDuplicates: () => void;
   onOpenTrash: () => void;
   onLimitedPicker: () => void;
   onResetDecisions: () => void;
@@ -95,6 +100,41 @@ export function DashboardScreen({
       subtitle: 'Mulai dari yang paling lama',
       icon: 'time-outline',
       count: `${formatCount(storage.remainingPhotoCount)} belum · ${formatCount(storage.photoCount)} foto`,
+    },
+    {
+      id: 'rekaman-layar',
+      title: 'Rekaman layar',
+      subtitle: 'Video rekaman layar dari iOS',
+      icon: 'recording-outline',
+      count: `${formatCount(storage.remainingScreenRecordingCount)} belum · ${formatCount(storage.screenRecordingCount)} video`,
+    },
+    {
+      id: 'media-whatsapp',
+      title: 'Media WhatsApp',
+      subtitle: 'Dari album WhatsApp di galeri',
+      icon: 'chatbubbles-outline',
+      count: storage.whatsAppCount == null ? 'Album tidak ditemukan' : `${formatCount(storage.whatsAppCount)} item di album`,
+    },
+    {
+      id: 'unduhan',
+      title: 'Unduhan dan simpan',
+      subtitle: 'Dari album unduhan atau aplikasi lain',
+      icon: 'download-outline',
+      count: storage.downloadCount == null ? 'Album tidak ditemukan' : `${formatCount(storage.downloadCount)} item di album`,
+    },
+    {
+      id: 'gambar-kecil',
+      title: 'Gambar kecil',
+      subtitle: 'Resolusi kecil, sering meme atau kiriman',
+      icon: 'image-outline',
+      count: `${formatCount(storage.remainingSmallImageCount)} belum · ${formatCount(storage.smallImageCount)} gambar`,
+    },
+    {
+      id: 'video-panjang',
+      title: 'Video panjang',
+      subtitle: 'Durasi 5 menit atau lebih',
+      icon: 'film-outline',
+      count: `${formatCount(storage.remainingLongVideoCount)} belum · ${formatCount(storage.longVideoCount)} video`,
     },
     {
       id: 'semua-media',
@@ -216,6 +256,27 @@ export function DashboardScreen({
               ? 'Item yang sudah Simpan atau Lewati muncul lagi, keputusan lama bisa kamu ubah. Item di keranjang tetap tidak ditampilkan.'
               : 'Hanya item yang belum kamu putuskan. Simpan dan Buang tidak muncul lagi, Lewati kembali setelah 7 hari.'}
           </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Pindai duplikat dan foto mirip"
+            onPress={onOpenDuplicates}
+            style={({ pressed }) => [
+              styles.categoryPriority,
+              { backgroundColor: theme.primaryContainer, opacity: pressed ? 0.8 : 1 },
+            ]}>
+            <View style={[styles.categoryIcon, { backgroundColor: theme.primary }]}>
+              <Ionicons name="copy-outline" size={20} color={theme.onPrimary} />
+            </View>
+            <View style={styles.categoryText}>
+              <Text style={[styles.categoryTitle, { color: theme.onPrimaryContainer }]}>
+                Duplikat dan mirip
+              </Text>
+              <Text style={[styles.categorySubtitle, { color: theme.textMuted }]}>
+                Foto sama persis dan jepretan beruntun
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={theme.onPrimaryContainer} />
+          </Pressable>
           {categories.map((category, index) => (
             <Pressable
               key={category.id}
@@ -275,6 +336,48 @@ export function DashboardScreen({
             </Pressable>
           ))}
         </View>
+
+        {stats ? (
+          <View style={[styles.statsCard, { backgroundColor: theme.surfaceContainer }]}>
+            <Text style={[styles.sectionTitle, { color: theme.text }]}>Hasil bersih-bersihmu</Text>
+            <View style={styles.statsGrid}>
+              <View style={styles.statBox}>
+                <Text style={[styles.statValue, { color: theme.text }]}>
+                  {formatBytes(stats.freedBytes)}
+                </Text>
+                <Text style={[styles.statLabel, { color: theme.textMuted }]}>
+                  sudah dibebaskan{stats.freedUnknownCount > 0 ? `, plus ${formatCount(stats.freedUnknownCount)} item belum terhitung` : ''}
+                </Text>
+              </View>
+              <View style={styles.statBox}>
+                <Text style={[styles.statValue, { color: theme.text }]}>
+                  {formatCount(stats.decidedCount)}
+                </Text>
+                <Text style={[styles.statLabel, { color: theme.textMuted }]}>
+                  item sudah dipilah, {formatCount(stats.deletedCount)} dihapus
+                </Text>
+              </View>
+              <View style={styles.statBox}>
+                <Text style={[styles.statValue, { color: theme.text }]}>
+                  {formatCount(storage.remainingPhotoCount + storage.remainingVideoCount)}
+                </Text>
+                <Text style={[styles.statLabel, { color: theme.textMuted }]}>belum ditinjau</Text>
+              </View>
+              <View style={styles.statBox}>
+                <Text style={[styles.statValue, { color: theme.text }]}>
+                  {formatBytes(stats.trashKnownBytes)}
+                </Text>
+                <Text style={[styles.statLabel, { color: theme.textMuted }]}>
+                  di keranjang, {formatCount(stats.trashCount)} item
+                  {stats.trashUnknownCount > 0 ? `, ${formatCount(stats.trashUnknownCount)} belum terhitung` : ''}
+                </Text>
+              </View>
+            </View>
+            <Text style={[styles.modeNote, { color: theme.textMuted }]}>
+              Ruang benar-benar lapang setelah Recently Deleted dikosongkan dari aplikasi Photos.
+            </Text>
+          </View>
+        ) : null}
 
         {reviewDecisionCount > 0 ? (
           <GhostButton
@@ -402,5 +505,10 @@ const styles = StyleSheet.create({
   countPill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   countPillText: { fontFamily: fonts.bodySemi, fontSize: 12 },
   countText: { fontFamily: fonts.bodySemi, fontSize: 12 },
+  statsCard: { borderRadius: 20, padding: 20, gap: 12 },
+  statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
+  statBox: { flexBasis: '45%', flexGrow: 1, gap: 2 },
+  statValue: { fontFamily: fonts.display, fontSize: 24, lineHeight: 30 },
+  statLabel: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
   footerNote: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
 });
