@@ -236,7 +236,13 @@ export async function loadSessionItems(
   return ordered.slice(0, SESSION_LIMIT);
 }
 
-export async function resolveVideoUri(item: MediaItem): Promise<string> {
+export function resolveVideoUri(item: MediaItem): string {
+  // expo-video memutar URI PHAsset (ph://...) lewat PhotoKit. Jalur file
+  // hasil getUri() berada di sandbox Photos dan ditolak AVPlayer.
+  return item.id.startsWith('ph://') || item.id.includes('://') ? item.id : `ph://${item.id}`;
+}
+
+export async function resolveVideoFileUri(item: MediaItem): Promise<string> {
   return new Asset(item.id).getUri();
 }
 

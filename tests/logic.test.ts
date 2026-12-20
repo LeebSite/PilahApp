@@ -13,8 +13,9 @@ test('formatBytes memakai satuan yang mudah dibaca', () => {
 });
 
 test('formatDuration untuk video', () => {
-  assert.equal(formatDuration(65), '1:05');
-  assert.equal(formatDuration(3661), '1:01:01');
+  assert.equal(formatDuration(65_000), '1:05');
+  assert.equal(formatDuration(3_661_000), '1:01:01');
+  assert.equal(formatDuration(11_783), '0:12');
   assert.equal(formatDuration(null), '-');
 });
 

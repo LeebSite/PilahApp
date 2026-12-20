@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useEvent } from 'expo';
 import * as Haptics from 'expo-haptics';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -22,24 +23,44 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { formatBytes, formatDate, formatDuration } from '../lib/format';
-import { resolveVideoUri } from '../services/media';
+import { resolveVideoFileUri, resolveVideoUri } from '../services/media';
 import { fonts, useTheme } from '../theme';
 import type { Decision, MediaItem } from '../types';
 
 const SWIPE_THRESHOLD = 110;
 
-function VideoPreview({ uri }: { uri: string }) {
+function VideoPreview({ uri, onError }: { uri: string; onError: () => void }) {
   const player = useVideoPlayer(uri, (instance) => {
     instance.loop = true;
     instance.play();
   });
+  const { status, error } = useEvent(player, 'statusChange', {
+    status: player.status,
+    error: undefined,
+  });
+
+  useEffect(() => {
+    if (status === 'readyToPlay') {
+      player.play();
+    } else if (status === 'error') {
+      onError();
+    }
+  }, [status, error, onError, player]);
+
   return (
-    <VideoView
-      player={player}
-      style={StyleSheet.absoluteFill}
-      contentFit="contain"
-      nativeControls
-    />
+    <>
+      <VideoView
+        player={player}
+        style={StyleSheet.absoluteFill}
+        contentFit="contain"
+        nativeControls
+      />
+      {status === 'loading' || status === 'idle' ? (
+        <View style={styles.videoLoading} pointerEvents="none">
+          <ActivityIndicator color="#FFFFFF" size="large" />
+        </View>
+      ) : null}
+    </>
   );
 }
 
@@ -66,6 +87,7 @@ export function SwipeCard({
   };
 
   const pan = Gesture.Pan()
+    .enabled(!videoUri)
     .activeOffsetX([-12, 12])
     .activeOffsetY([-12, 12])
     .onUpdate((event) => {
@@ -107,16 +129,27 @@ export function SwipeCard({
     opacity: interpolate(translateY.value, [-SWIPE_THRESHOLD, -24], [1, 0]),
   }));
 
-  const playVideo = async () => {
-    setVideoLoading(true);
-    setVideoError(null);
-    try {
-      setVideoUri(await resolveVideoUri(item));
-    } catch {
-      setVideoError('Video tidak bisa diputar. Mungkin file aslinya masih di iCloud.');
-    } finally {
-      setVideoLoading(false);
+  const [triedFileUri, setTriedFileUri] = useState(false);
+
+  const handleVideoError = useCallback(() => {
+    if (!triedFileUri) {
+      setTriedFileUri(true);
+      resolveVideoFileUri(item)
+        .then(setVideoUri)
+        .catch(() => {
+          setVideoUri(null);
+          setVideoError('Video tidak bisa diputar. Mungkin file aslinya masih di iCloud, coba lagi saat ada internet.');
+        });
+      return;
     }
+    setVideoUri(null);
+    setVideoError('Video tidak bisa diputar. Mungkin file aslinya masih di iCloud, coba lagi saat ada internet.');
+  }, [item, triedFileUri]);
+
+  const playVideo = () => {
+    setVideoError(null);
+    setTriedFileUri(false);
+    setVideoUri(resolveVideoUri(item));
   };
 
   const metaParts = [
@@ -152,7 +185,10 @@ export function SwipeCard({
         style={[styles.card, { backgroundColor: '#000000', borderColor: theme.border }, cardStyle]}
         accessibilityLabel={`Pratinjau ${item.mediaType === 'video' ? 'video' : 'foto'} ${item.filename ?? ''}`}>
         {videoUri ? (
-          <VideoPreview uri={videoUri} />
+          <VideoPreview
+            uri={videoUri}
+            onError={handleVideoError}
+          />
         ) : (
           <Image
             source={{ uri: item.id }}
@@ -162,31 +198,17 @@ export function SwipeCard({
           />
         )}
 
-        <Animated.View style={[styles.label, styles.labelKeep, { borderColor: theme.keep, backgroundColor: theme.surface }, keepLabelStyle]}>
+        <Animated.View pointerEvents="none" style={[styles.label, styles.labelKeep, { borderColor: theme.keep, backgroundColor: theme.surface }, keepLabelStyle]}>
           <Text style={[styles.labelText, { color: theme.keep }]}>SIMPAN</Text>
         </Animated.View>
-        <Animated.View style={[styles.label, styles.labelTrash, { borderColor: theme.trash, backgroundColor: theme.surface }, trashLabelStyle]}>
+        <Animated.View pointerEvents="none" style={[styles.label, styles.labelTrash, { borderColor: theme.trash, backgroundColor: theme.surface }, trashLabelStyle]}>
           <Text style={[styles.labelText, { color: theme.trash }]}>BUANG</Text>
         </Animated.View>
-        <Animated.View style={[styles.label, styles.labelSkip, { borderColor: theme.skip, backgroundColor: theme.surface }, skipLabelStyle]}>
+        <Animated.View pointerEvents="none" style={[styles.label, styles.labelSkip, { borderColor: theme.skip, backgroundColor: theme.surface }, skipLabelStyle]}>
           <Text style={[styles.labelText, { color: theme.skip }]}>LEWATI</Text>
         </Animated.View>
 
-        {item.mediaType === 'video' && !videoUri ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Putar video"
-            onPress={playVideo}
-            style={({ pressed }) => [styles.playButton, { opacity: pressed ? 0.8 : 1 }]}>
-            {videoLoading ? (
-              <ActivityIndicator color="#FFFFFF" />
-            ) : (
-              <Ionicons name="play" size={34} color="#FFFFFF" />
-            )}
-          </Pressable>
-        ) : null}
-
-        <View style={styles.metaBar}>
+        <View style={styles.metaBar} pointerEvents="none">
           <Text style={styles.metaText} numberOfLines={2}>
             {metaParts.join('  ·  ')}
           </Text>
@@ -194,6 +216,19 @@ export function SwipeCard({
         </View>
         </Animated.View>
       </GestureDetector>
+      {item.mediaType === 'video' && !videoUri ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Putar video"
+          onPress={playVideo}
+          style={({ pressed }) => [styles.playButton, { opacity: pressed ? 0.8 : 1 }]}>
+          {videoLoading ? (
+            <ActivityIndicator color="#FFFFFF" />
+          ) : (
+            <Ionicons name="play" size={34} color="#FFFFFF" />
+          )}
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -240,6 +275,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.55)',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  videoLoading: {
+    position: 'absolute',
+    alignSelf: 'center',
+    top: '42%',
   },
   metaBar: {
     position: 'absolute',
