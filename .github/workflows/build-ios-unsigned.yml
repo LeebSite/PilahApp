@@ -4,6 +4,16 @@ name: Build iOS unsigned IPA
 # dengan Apple ID biasa. Jalankan manual dari tab Actions.
 on:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Tag release untuk dilampiri IPA, kosongkan bila hanya artifact
+        required: false
+        type: string
+  release:
+    types: [published]
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -38,3 +48,9 @@ jobs:
         with:
           name: Pilah-unsigned-ipa
           path: Pilah-unsigned.ipa
+      - name: Lampirkan IPA ke release
+        if: github.event_name == 'release' || inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+        run: gh release upload "$TAG" Pilah-unsigned.ipa --clobber
