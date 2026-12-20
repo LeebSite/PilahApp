@@ -30,7 +30,7 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#064E3B"
+          "backgroundColor": "#F7F7F4"
         }
       ]
     ],
@@ -38,6 +38,6 @@
     "slug": "pilah",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "version": "0.4.0"
+    "version": "0.5.0"
   }
 }

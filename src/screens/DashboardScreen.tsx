@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { GhostButton, StateView } from '../components/ui';
@@ -150,6 +150,11 @@ export function DashboardScreen({
       <ScrollView contentContainerStyle={styles.content}>
         <View style={[styles.hero, { backgroundColor: theme.heroBackground }]}>
           <View style={styles.heroHeader}>
+            <Image
+              source={require('../../assets/icon.png')}
+              style={styles.logoMark}
+              accessibilityLabel="Logo Pilah"
+            />
             <View style={styles.heroTitleWrap}>
               <Text style={[styles.title, { color: theme.heroText }]}>Pilah</Text>
               <Text style={[styles.subtitle, { color: theme.heroMuted }]}>
@@ -409,6 +414,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40, gap: 20 },
   hero: { borderRadius: 20, padding: 24, gap: 24 },
   heroHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 16 },
+  logoMark: { width: 52, height: 52, borderRadius: 14 },
   heroTitleWrap: { flex: 1 },
   title: { fontFamily: fonts.display, fontSize: 28, lineHeight: 34, letterSpacing: -0.3 },
   subtitle: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, marginTop: 4 },
