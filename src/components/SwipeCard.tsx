@@ -128,6 +128,20 @@ export function SwipeCard({
   const skipLabelStyle = useAnimatedStyle(() => ({
     opacity: interpolate(translateY.value, [-SWIPE_THRESHOLD, -24], [1, 0]),
   }));
+  const keepGlowStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(translateX.value, [12, SWIPE_THRESHOLD], [0, 1]),
+  }));
+  const trashGlowStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(translateX.value, [-SWIPE_THRESHOLD, -12], [1, 0]),
+  }));
+  const keepIconStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(translateX.value, [24, SWIPE_THRESHOLD], [0, 1]),
+    transform: [{ scale: interpolate(translateX.value, [24, SWIPE_THRESHOLD], [0.7, 1]) }],
+  }));
+  const trashIconStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(translateX.value, [-SWIPE_THRESHOLD, -24], [1, 0]),
+    transform: [{ scale: interpolate(translateX.value, [-SWIPE_THRESHOLD, -24], [1, 0.7]) }],
+  }));
 
   const [triedFileUri, setTriedFileUri] = useState(false);
 
@@ -198,6 +212,16 @@ export function SwipeCard({
           />
         )}
 
+        <Animated.View pointerEvents="none" style={[styles.edgeGlow, styles.edgeGlowKeep, keepGlowStyle]} />
+        <Animated.View pointerEvents="none" style={[styles.edgeGlow, styles.edgeGlowTrash, trashGlowStyle]} />
+        <Animated.View pointerEvents="none" style={[styles.edgeIcon, styles.edgeIconKeep, keepIconStyle]}>
+          <Ionicons name="folder" size={34} color="#FFFFFF" />
+          <Text style={styles.edgeIconText}>Simpan</Text>
+        </Animated.View>
+        <Animated.View pointerEvents="none" style={[styles.edgeIcon, styles.edgeIconTrash, trashIconStyle]}>
+          <Ionicons name="trash" size={34} color="#FFFFFF" />
+          <Text style={styles.edgeIconText}>Buang</Text>
+        </Animated.View>
         <Animated.View pointerEvents="none" style={[styles.label, styles.labelKeep, { borderColor: theme.keep, backgroundColor: theme.surface }, keepLabelStyle]}>
           <Text style={[styles.labelText, { color: theme.keep }]}>SIMPAN</Text>
         </Animated.View>
@@ -252,6 +276,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     overflow: 'hidden',
   },
+  edgeGlow: { position: 'absolute', top: 72, bottom: 72, width: 88, borderRadius: 44 },
+  edgeGlowKeep: { left: 0, backgroundColor: 'rgba(4,120,87,0.38)', shadowColor: '#047857', shadowOpacity: 0.9, shadowRadius: 36, shadowOffset: { width: 24, height: 0 } },
+  edgeGlowTrash: { right: 0, backgroundColor: 'rgba(200,50,50,0.38)', shadowColor: '#C83232', shadowOpacity: 0.9, shadowRadius: 36, shadowOffset: { width: -24, height: 0 } },
+  edgeIcon: { position: 'absolute', top: '42%', width: 92, height: 92, borderRadius: 46, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  edgeIconKeep: { left: 22, backgroundColor: 'rgba(4,120,87,0.88)' },
+  edgeIconTrash: { right: 22, backgroundColor: 'rgba(200,50,50,0.88)' },
+  edgeIconText: { fontFamily: fonts.bodySemi, color: '#FFFFFF', fontSize: 14 },
   label: {
     position: 'absolute',
     top: 24,
