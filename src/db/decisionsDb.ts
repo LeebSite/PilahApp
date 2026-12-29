@@ -1,6 +1,7 @@
 import { openDatabaseSync, type SQLiteDatabase } from 'expo-sqlite';
 
 import { makeDecisionRecord, type DecisionRecord } from '../lib/decisions';
+import { computeStats, type PilahStats } from '../lib/stats';
 import type { Decision, MediaItem } from '../types';
 
 let db: SQLiteDatabase | null = null;
@@ -23,6 +24,12 @@ function getDb(): SQLiteDatabase {
         size_bytes INTEGER,
         is_in_cloud INTEGER,
         album_title TEXT
+      );
+      CREATE TABLE IF NOT EXISTS deletion_history (
+        asset_id TEXT PRIMARY KEY NOT NULL,
+        media_type TEXT NOT NULL,
+        size_bytes INTEGER,
+        deleted_at INTEGER NOT NULL
       );
     `);
   }
@@ -152,4 +159,35 @@ export function countTrash(): number {
     "SELECT COUNT(*) AS total FROM decisions WHERE decision = 'trash'",
   );
   return row?.total ?? 0;
+}
+
+
+export function recordDeletions(items: MediaItem[], now = Date.now()): void {
+  const database = getDb();
+  database.withTransactionSync(() => {
+    for (const item of items) {
+      database.runSync(
+        `INSERT INTO deletion_history (asset_id, media_type, size_bytes, deleted_at)
+         VALUES (?, ?, ?, ?)
+         ON CONFLICT(asset_id) DO NOTHING`,
+        [item.id, item.mediaType, item.sizeBytes, now],
+      );
+    }
+  });
+}
+
+export function loadStats(): PilahStats {
+  const deletions = getDb()
+    .getAllSync<{ media_type: string; size_bytes: number | null; deleted_at: number }>(
+      'SELECT media_type, size_bytes, deleted_at FROM deletion_history',
+    )
+    .map((row) => ({
+      mediaType: row.media_type === 'video' ? ('video' as const) : ('image' as const),
+      sizeBytes: row.size_bytes,
+      deletedAt: row.deleted_at,
+    }));
+  const decisions = getDb().getAllSync<{ decision: Decision }>(
+    'SELECT decision FROM decisions',
+  );
+  return computeStats({ deletions, decisions, trashItems: loadTrashItems() });
 }
