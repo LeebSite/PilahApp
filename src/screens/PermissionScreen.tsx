@@ -35,48 +35,25 @@ export function PermissionScreen({
           <Text style={[styles.brand, { color: theme.primary }]}>Pilah</Text>
         </View>
 
-        <View style={styles.stackWrap} accessibilityElementsHidden>
-          <View
-            style={[
-              styles.stackBack,
-              { backgroundColor: theme.surfaceContainer, borderColor: theme.border },
-            ]}
-          />
-          <View
-            style={[
-              styles.stackFront,
-              { backgroundColor: theme.surface, borderColor: theme.border },
-            ]}>
-            <Ionicons name="image-outline" size={56} color={theme.secondary} />
-            <View style={[styles.stamp, { borderColor: theme.keep, backgroundColor: theme.surface }]}>
-              <Text style={[styles.stampText, { color: theme.keep }]}>SIMPAN</Text>
-            </View>
-          </View>
-        </View>
-
         <View>
           <Text style={[styles.title, { color: theme.text }]}>
-            Bersihkan galeri, satu swipe sekali jalan
+            Pilah galeri dengan kendalimu
           </Text>
           <Text style={[styles.body, { color: theme.textMuted }]}>
-            Geser ke kanan untuk menyimpan, geser ke kiri untuk menandai buang. Semua item yang
-            ditandai akan dikumpulkan untuk ditinjau sebelum dihapus.
+            Geser ke kanan untuk menyimpan atau ke kiri untuk menandai buang. Semua pilihan buang
+            masuk keranjang dan ditinjau sebelum kamu menghapusnya.
           </Text>
         </View>
 
         <View style={styles.trustList}>
           <View style={styles.row}>
-            <View style={[styles.rowIcon, { backgroundColor: theme.primaryContainer }]}>
-              <Ionicons name="phone-portrait-outline" size={18} color={theme.primary} />
-            </View>
+            <Ionicons name="phone-portrait-outline" size={20} color={theme.primary} />
             <Text style={[styles.rowText, { color: theme.textMuted }]}>
               Semua proses berjalan di iPhone kamu. Foto tidak diunggah ke mana pun.
             </Text>
           </View>
           <View style={styles.row}>
-            <View style={[styles.rowIcon, { backgroundColor: theme.primaryContainer }]}>
-              <Ionicons name="trash-outline" size={18} color={theme.primary} />
-            </View>
+            <Ionicons name="trash-outline" size={20} color={theme.trash} />
             <Text style={[styles.rowText, { color: theme.textMuted }]}>
               Tidak ada foto yang dihapus hanya karena swipe.
             </Text>
@@ -137,53 +114,17 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   brand: { fontFamily: fonts.bodySemi, fontSize: 18, letterSpacing: -0.1 },
-  stackWrap: { height: 192, alignItems: 'center', justifyContent: 'center' },
-  stackBack: {
-    position: 'absolute',
-    width: 176,
-    height: 176,
-    borderRadius: 20,
-    borderWidth: 1,
-    transform: [{ rotate: '-6deg' }, { translateX: 16 }, { translateY: 4 }],
-  },
-  stackFront: {
-    width: 176,
-    height: 176,
-    borderRadius: 20,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    transform: [{ rotate: '2deg' }],
-  },
-  stamp: {
-    position: 'absolute',
-    top: 12,
-    left: 12,
-    borderWidth: 2,
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    transform: [{ rotate: '-12deg' }],
-  },
-  stampText: { fontFamily: fonts.bodySemi, fontSize: 12, letterSpacing: 0.6 },
   title: {
     fontFamily: fonts.display,
-    fontSize: 28,
-    lineHeight: 34,
+    fontSize: 26,
+    lineHeight: 30,
     letterSpacing: -0.3,
     marginBottom: 12,
   },
-  body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },
+  body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 22 },
   trustList: { gap: 20 },
   row: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
-  rowIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  rowText: { flex: 1, fontFamily: fonts.body, fontSize: 13, lineHeight: 18, paddingTop: 2 },
+  rowText: { flex: 1, fontFamily: fonts.body, fontSize: 14, lineHeight: 20, paddingTop: 1 },
   actions: { gap: 12 },
   note: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
 });
