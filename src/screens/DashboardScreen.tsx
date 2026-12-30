@@ -77,8 +77,6 @@ export function DashboardScreen({
     subtitle: string;
     icon: IconName;
     count: string;
-    priority?: boolean;
-    tint: string;
   }[] = [
     {
       id: 'hasil-kamera',
@@ -86,24 +84,19 @@ export function DashboardScreen({
       subtitle: 'Jepretan kamera, dugaan dari metadata',
       icon: 'camera-outline',
       count: `${formatCount(storage.remainingCameraCount)} belum · ${formatCount(storage.cameraCount)} item`,
-      priority: true,
-      tint: '#047857',
     },
     {
       id: 'video-terbesar',
       title: 'Video terbesar',
       subtitle: 'Paling cepat membebaskan ruang',
       icon: 'videocam-outline',
-      tint: '#059669',
       count: `${formatCount(storage.remainingVideoCount)} belum · ${formatCount(storage.videoCount)} video`,
-      priority: true,
     },
     {
       id: 'screenshot',
       title: 'Screenshot',
       subtitle: 'Tangkapan layar terbaru dulu',
       icon: 'phone-portrait-outline',
-      tint: '#0F766E',
       count: `${formatCount(storage.remainingScreenshotCount)} belum · ${formatCount(storage.screenshotCount)} item`,
     },
     {
@@ -111,7 +104,6 @@ export function DashboardScreen({
       title: 'Foto terlama',
       subtitle: 'Mulai dari yang paling lama',
       icon: 'time-outline',
-      tint: '#115E59',
       count: `${formatCount(storage.remainingPhotoCount)} belum · ${formatCount(storage.photoCount)} foto`,
     },
     {
@@ -119,7 +111,6 @@ export function DashboardScreen({
       title: 'Rekaman layar',
       subtitle: 'Video rekaman layar dari iOS',
       icon: 'recording-outline',
-      tint: '#14B8A6',
       count: `${formatCount(storage.remainingScreenRecordingCount)} belum · ${formatCount(storage.screenRecordingCount)} video`,
     },
     {
@@ -127,7 +118,6 @@ export function DashboardScreen({
       title: 'Media WhatsApp',
       subtitle: 'Dari album WhatsApp di galeri',
       icon: 'chatbubbles-outline',
-      tint: '#10B981',
       count: storage.whatsAppCount == null ? 'Album tidak ditemukan' : `${formatCount(storage.whatsAppCount)} item di album`,
     },
     {
@@ -135,7 +125,6 @@ export function DashboardScreen({
       title: 'Unduhan dan simpan',
       subtitle: 'Dari album unduhan atau aplikasi lain',
       icon: 'download-outline',
-      tint: '#2F855A',
       count: storage.downloadCount == null ? 'Album tidak ditemukan' : `${formatCount(storage.downloadCount)} item di album`,
     },
     {
@@ -143,7 +132,6 @@ export function DashboardScreen({
       title: 'Gambar kecil',
       subtitle: 'Resolusi kecil, sering meme atau kiriman',
       icon: 'image-outline',
-      tint: '#65A30D',
       count: `${formatCount(storage.remainingSmallImageCount)} belum · ${formatCount(storage.smallImageCount)} gambar`,
     },
     {
@@ -151,7 +139,6 @@ export function DashboardScreen({
       title: 'Video panjang',
       subtitle: 'Durasi 5 menit atau lebih',
       icon: 'film-outline',
-      tint: '#0D9488',
       count: `${formatCount(storage.remainingLongVideoCount)} belum · ${formatCount(storage.longVideoCount)} video`,
     },
     {
@@ -159,7 +146,6 @@ export function DashboardScreen({
       title: 'Semua media',
       subtitle: 'Foto dan video terbaru',
       icon: 'images-outline',
-      tint: '#3B6E8C',
       count: `${formatCount(storage.remainingPhotoCount + storage.remainingVideoCount)} belum · ${formatCount(storage.photoCount + storage.videoCount)} item`,
     },
   ];
@@ -167,8 +153,8 @@ export function DashboardScreen({
   const gaugeDots = Array.from({ length: 25 }, (_, index) => {
     const angle = Math.PI - (index / 24) * Math.PI;
     return {
-      left: 130 + Math.cos(angle) * 118,
-      top: 118 - Math.sin(angle) * 108,
+      left: 130 + Math.cos(angle) * 112,
+      top: 112 - Math.sin(angle) * 100,
       filled: index / 24 <= usedRatio,
     };
   });
@@ -176,7 +162,7 @@ export function DashboardScreen({
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]}>
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={[styles.hero, { backgroundColor: theme.heroBackground }]}>
+        <View style={[styles.hero, { borderBottomColor: theme.border }]}>
           <View style={styles.heroHeader}>
             <Image
               source={require('../../assets/icon.png')}
@@ -186,13 +172,14 @@ export function DashboardScreen({
             <View style={styles.heroTitleWrap}>
               <Text style={[styles.title, { color: theme.heroText }]}>Pilah</Text>
               <Text style={[styles.subtitle, { color: theme.heroMuted }]}>
-                Tinjau galeri, tandai yang tidak perlu, hapus sekaligus.
+                Bereskan galeri dengan keputusanmu.
               </Text>
             </View>
             <View
-              style={styles.offlineBadge}
+              style={styles.offlineNote}
               accessibilityLabel="Mode offline aktif, foto tidak diunggah">
-              <Ionicons name="cloud-offline-outline" size={20} color={theme.pale} />
+              <Ionicons name="cloud-offline-outline" size={16} color={theme.textMuted} />
+              <Text style={[styles.offlineText, { color: theme.textMuted }]}>Offline</Text>
             </View>
           </View>
 
@@ -221,11 +208,11 @@ export function DashboardScreen({
               </Text>
             </View>
           </View>
-            <Text style={[styles.storageNote, { color: theme.heroMuted }]}>
-              {formatCount(storage.photoCount)} foto · {formatCount(storage.videoCount)} video ·{' '}
-              {formatCount(storage.remainingPhotoCount + storage.remainingVideoCount)} belum
-              ditinjau{limitedAccess ? ' · akses terbatas' : ''}
-            </Text>
+          <Text style={[styles.storageNote, { color: theme.heroMuted }]}>
+            {formatCount(storage.photoCount)} foto · {formatCount(storage.videoCount)} video ·{' '}
+            {formatCount(storage.remainingPhotoCount + storage.remainingVideoCount)} belum
+            ditinjau{limitedAccess ? ' · akses terbatas' : ''}
+          </Text>
         </View>
 
         {trashCount > 0 ? (
@@ -236,21 +223,20 @@ export function DashboardScreen({
             style={({ pressed }) => [
               styles.trashBanner,
               {
-                backgroundColor: theme.skipContainer,
                 borderColor: theme.border,
                 opacity: pressed ? 0.85 : 1,
               },
             ]}>
-            <Ionicons name="trash-outline" size={22} color={theme.skip} />
+            <Ionicons name="trash-outline" size={22} color={theme.trash} />
             <View style={styles.trashTextWrap}>
-              <Text style={[styles.trashTitle, { color: theme.onSkipContainer }]}>
+              <Text style={[styles.trashTitle, { color: theme.text }]}>
                 {trashCount} item di keranjang
               </Text>
-              <Text style={[styles.trashSubtitle, { color: theme.onSkipContainer }]}>
+              <Text style={[styles.trashSubtitle, { color: theme.textMuted }]}>
                 Belum dihapus. Tinjau dulu sebelum menghapus.
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={20} color={theme.onSkipContainer} />
+            <Ionicons name="chevron-forward" size={20} color={theme.textMuted} />
           </Pressable>
         ) : null}
 
@@ -273,12 +259,14 @@ export function DashboardScreen({
                   onPress={() => onModeChange(option.id)}
                   style={[
                     styles.modeOption,
-                    active ? { backgroundColor: theme.primary } : null,
+                    active
+                      ? { backgroundColor: theme.surface, borderColor: theme.border }
+                      : null,
                   ]}>
                   <Text
                     style={[
                       styles.modeLabel,
-                      { color: active ? theme.onPrimary : theme.textMuted },
+                      { color: active ? theme.text : theme.textMuted },
                     ]}>
                     {option.label}
                   </Text>
@@ -291,27 +279,6 @@ export function DashboardScreen({
               ? 'Item yang sudah Simpan atau Lewati muncul lagi, keputusan lama bisa kamu ubah. Item di keranjang tetap tidak ditampilkan.'
               : 'Hanya item yang belum kamu putuskan. Simpan dan Buang tidak muncul lagi, Lewati kembali setelah 7 hari.'}
           </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Pindai duplikat dan foto mirip"
-            onPress={onOpenDuplicates}
-            style={({ pressed }) => [
-              styles.categoryPriority,
-              { backgroundColor: theme.primaryContainer, opacity: pressed ? 0.8 : 1 },
-            ]}>
-            <View style={[styles.categoryIcon, { backgroundColor: theme.primary }]}>
-              <Ionicons name="copy-outline" size={20} color={theme.onPrimary} />
-            </View>
-            <View style={styles.categoryText}>
-              <Text style={[styles.categoryTitle, { color: theme.onPrimaryContainer }]}>
-                Duplikat dan mirip
-              </Text>
-              <Text style={[styles.categorySubtitle, { color: theme.textMuted }]}>
-                Foto sama persis dan jepretan beruntun
-              </Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={theme.onPrimaryContainer} />
-          </Pressable>
           {categories.map((category, index) => (
             <Pressable
               key={category.id}
@@ -319,65 +286,60 @@ export function DashboardScreen({
               accessibilityLabel={`Mulai sesi ${category.title}, ${category.count}`}
               onPress={() => onSelectCategory(category.id)}
               style={({ pressed }) => [
-                category.priority ? styles.categoryPriority : styles.categoryRow,
-                category.priority
-                  ? { backgroundColor: theme.primaryContainer }
-                  : index > 1
-                    ? { borderTopWidth: 1, borderTopColor: theme.border }
-                    : null,
+                index === 0 ? styles.categoryFirst : styles.categoryRow,
+                index > 0 ? { borderTopWidth: 1, borderTopColor: theme.border } : null,
                 { opacity: pressed ? 0.8 : 1 },
               ]}>
-              <View
-                style={[
-                  styles.categoryIcon,
-                  {
-                    backgroundColor: category.priority
-                      ? category.tint
-                      : theme.surfaceContainer,
-                  },
-                ]}>
-                <Ionicons
-                  name={category.icon}
-                  size={20}
-                  color={category.priority ? theme.onPrimary : category.tint}
-                />
-              </View>
+              <Ionicons
+                name={category.icon}
+                size={22}
+                color={index === 0 ? theme.primary : theme.textMuted}
+              />
               <View style={styles.categoryText}>
-                <Text
-                  style={[
-                    styles.categoryTitle,
-                    { color: category.priority ? theme.onPrimaryContainer : theme.text },
-                  ]}>
+                <Text style={[styles.categoryTitle, { color: theme.text }]}>
                   {category.title}
                 </Text>
                 <Text style={[styles.categorySubtitle, { color: theme.textMuted }]}>
                   {category.subtitle}
                 </Text>
               </View>
-              {category.priority ? (
-                <View style={[styles.countPill, { backgroundColor: theme.surface }]}>
-                  <Text style={[styles.countPillText, { color: theme.onPrimaryContainer }]}>
-                    {category.count}
-                  </Text>
-                </View>
-              ) : (
-                <Text style={[styles.countText, { color: theme.textMuted }]}>{category.count}</Text>
-              )}
-              <Ionicons
-                name="chevron-forward"
-                size={18}
-                color={category.priority ? theme.onPrimaryContainer : theme.textMuted}
-              />
+              <Text
+                numberOfLines={2}
+                style={[styles.countText, { color: theme.textMuted }]}>
+                {category.count}
+              </Text>
+              <Ionicons name="chevron-forward" size={18} color={theme.textMuted} />
             </Pressable>
           ))}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Pindai duplikat dan foto mirip"
+            onPress={onOpenDuplicates}
+            style={({ pressed }) => [
+              styles.categoryRow,
+              {
+                borderTopWidth: 1,
+                borderTopColor: theme.border,
+                opacity: pressed ? 0.8 : 1,
+              },
+            ]}>
+            <Ionicons name="copy-outline" size={22} color={theme.textMuted} />
+            <View style={styles.categoryText}>
+              <Text style={[styles.categoryTitle, { color: theme.text }]}>Duplikat dan mirip</Text>
+              <Text style={[styles.categorySubtitle, { color: theme.textMuted }]}>
+                Foto sama persis dan jepretan beruntun
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={theme.textMuted} />
+          </Pressable>
         </View>
 
         {stats ? (
-          <View style={[styles.statsCard, { backgroundColor: theme.surfaceContainer }]}>
+          <View style={[styles.statsCard, { borderTopColor: theme.border }]}>
             <Text style={[styles.sectionTitle, { color: theme.text }]}>Hasil bersih-bersihmu</Text>
             <View style={styles.statsGrid}>
               <View style={styles.statBox}>
-                <Text style={[styles.statValue, { color: theme.text }]}>
+                <Text style={[styles.statValue, styles.freedValue, { color: theme.primary }]}>
                   {formatBytes(stats.freedBytes)}
                 </Text>
                 <Text style={[styles.statLabel, { color: theme.textMuted }]}>
@@ -442,41 +404,25 @@ export function DashboardScreen({
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40, gap: 20 },
-  hero: { borderRadius: 20, padding: 24, gap: 24 },
-  heroHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 16 },
-  logoMark: { width: 52, height: 52, borderRadius: 14 },
+  hero: { paddingBottom: 18, borderBottomWidth: StyleSheet.hairlineWidth, gap: 12 },
+  heroHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  logoMark: { width: 44, height: 44, borderRadius: 12 },
   heroTitleWrap: { flex: 1 },
   title: { fontFamily: fonts.display, ...typeScale.headline, letterSpacing: -0.3 },
-  subtitle: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, marginTop: 4 },
-  offlineBadge: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.10)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  gauge: { height: 150, alignSelf: 'center', width: 280 },
-  gaugeDot: { position: 'absolute', width: 10, height: 10, borderRadius: 5 },
+  subtitle: { fontFamily: fonts.body, ...typeScale.sub, marginTop: 2 },
+  offlineNote: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  offlineText: { fontFamily: fonts.bodySemi, ...typeScale.caption },
+  gauge: { height: 154, alignSelf: 'center', width: 280 },
+  gaugeDot: { position: 'absolute', width: 7, height: 7, borderRadius: 4 },
   gaugeCenter: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
-  storageHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
-    gap: 12,
-    marginBottom: 10,
+  storageValue: {
+    fontFamily: fonts.display,
+    ...typeScale.display,
+    letterSpacing: -0.8,
+    fontVariant: ['tabular-nums'],
   },
-  storageValue: { fontFamily: fonts.display, ...typeScale.display, letterSpacing: -0.5 },
-  storageTotal: { fontFamily: fonts.body, fontSize: 13 },
-  barTrack: {
-    height: 8,
-    borderRadius: 4,
-    overflow: 'hidden',
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    marginBottom: 12,
-  },
-  barFill: { height: '100%', borderRadius: 4 },
-  storageNote: { fontFamily: fonts.body, ...typeScale.sub, textAlign: 'center' },
+  storageTotal: { fontFamily: fonts.body, ...typeScale.sub },
+  storageNote: { fontFamily: fonts.body, ...typeScale.caption, textAlign: 'center' },
   trashBanner: {
     minHeight: 60,
     borderRadius: 16,
@@ -488,65 +434,66 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   trashTextWrap: { flex: 1 },
-  trashTitle: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 22 },
-  trashSubtitle: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
+  trashTitle: { fontFamily: fonts.bodySemi, ...typeScale.body },
+  trashSubtitle: { fontFamily: fonts.body, ...typeScale.sub },
   section: { gap: 4 },
-  sectionTitle: {
-    fontFamily: fonts.bodySemi,
-    ...typeScale.title,
-    marginBottom: 8,
-  },
+  sectionTitle: { fontFamily: fonts.bodySemi, ...typeScale.title, marginBottom: 8 },
   modeSwitch: {
     flexDirection: 'row',
-    borderRadius: 999,
+    borderRadius: 16,
     padding: 4,
     marginBottom: 8,
   },
   modeOption: {
     flex: 1,
     minHeight: 44,
-    borderRadius: 999,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 12,
   },
-  modeLabel: { fontFamily: fonts.bodySemi, fontSize: 14 },
-  modeNote: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, marginBottom: 12 },
-  categoryPriority: {
+  modeLabel: { fontFamily: fonts.bodySemi, ...typeScale.sub },
+  modeNote: { fontFamily: fonts.body, ...typeScale.sub, marginBottom: 12 },
+  categoryFirst: {
     minHeight: 72,
-    borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+    borderTopWidth: 1,
+    borderTopColor: 'transparent',
+    paddingHorizontal: 2,
+    paddingVertical: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
-    marginBottom: 4,
+    gap: 12,
   },
   categoryRow: {
     minHeight: 68,
-    paddingHorizontal: 4,
-    paddingVertical: 14,
+    paddingHorizontal: 2,
+    paddingVertical: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
-  },
-  categoryIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
+    gap: 12,
   },
   categoryText: { flex: 1 },
   categoryTitle: { fontFamily: fonts.bodySemi, ...typeScale.body },
-  categorySubtitle: { fontFamily: fonts.body, ...typeScale.sub },
-  countPill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  countPillText: { fontFamily: fonts.bodySemi, fontSize: 12 },
-  countText: { fontFamily: fonts.bodySemi, fontSize: 12 },
-  statsCard: { borderRadius: 20, padding: 20, gap: 12 },
+  categorySubtitle: { fontFamily: fonts.body, ...typeScale.caption },
+  countText: {
+    maxWidth: 128,
+    textAlign: 'right',
+    fontFamily: fonts.mono,
+    ...typeScale.caption,
+    fontVariant: ['tabular-nums'],
+  },
+  statsCard: { borderTopWidth: 1, paddingTop: 18, gap: 12 },
   statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
   statBox: { flexBasis: '45%', flexGrow: 1, gap: 2 },
-  statValue: { fontFamily: fonts.display, fontSize: 24, lineHeight: 30 },
-  statLabel: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
-  footerNote: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
+  statValue: {
+    fontFamily: fonts.displaySemi,
+    fontSize: 24,
+    lineHeight: 30,
+    fontVariant: ['tabular-nums'],
+  },
+  freedValue: { fontFamily: fonts.display, ...typeScale.display },
+  statLabel: { fontFamily: fonts.body, ...typeScale.sub },
+  footerNote: { fontFamily: fonts.body, ...typeScale.sub },
 });
