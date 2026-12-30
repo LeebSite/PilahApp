@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
+  Extrapolation,
   interpolate,
   runOnJS,
   useAnimatedStyle,
@@ -81,8 +82,11 @@ export function SwipeCard({
   const [videoLoading, setVideoLoading] = useState(false);
   const [videoError, setVideoError] = useState<string | null>(null);
 
-  const decide = (decision: Decision) => {
+  const impact = () => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  };
+
+  const decide = (decision: Decision) => {
     onDecision(decision);
   };
 
@@ -98,10 +102,12 @@ export function SwipeCard({
       const { translationX: x, translationY: y } = event;
       if (Math.abs(x) >= SWIPE_THRESHOLD && Math.abs(x) >= Math.abs(y)) {
         const decision: Decision = x > 0 ? 'keep' : 'trash';
+        runOnJS(impact)();
         translateX.value = withTiming(Math.sign(x) * width * 1.2, { duration: 180 }, () => {
           runOnJS(decide)(decision);
         });
       } else if (y <= -SWIPE_THRESHOLD && Math.abs(y) > Math.abs(x)) {
+        runOnJS(impact)();
         translateY.value = withTiming(-width, { duration: 180 }, () => {
           runOnJS(decide)('skip');
         });
@@ -115,24 +121,32 @@ export function SwipeCard({
     transform: [
       { translateX: translateX.value },
       { translateY: translateY.value },
-      { rotate: `${interpolate(translateX.value, [-width, width], [-7, 7])}deg` },
+      {
+        rotate: `${interpolate(
+          translateX.value,
+          [-width, width],
+          [-7, 7],
+          Extrapolation.CLAMP,
+        )}deg`,
+      },
     ],
   }));
 
-  const keepLabelStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(translateX.value, [24, SWIPE_THRESHOLD], [0, 1]),
-  }));
-  const trashLabelStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(translateX.value, [-SWIPE_THRESHOLD, -24], [1, 0]),
-  }));
-  const skipLabelStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(translateY.value, [-SWIPE_THRESHOLD, -24], [1, 0]),
-  }));
   const keepRevealStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(translateX.value, [16, SWIPE_THRESHOLD], [0, 1]),
+    opacity: interpolate(
+      translateX.value,
+      [16, SWIPE_THRESHOLD],
+      [0, 1],
+      Extrapolation.CLAMP,
+    ),
   }));
   const trashRevealStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(translateX.value, [-SWIPE_THRESHOLD, -16], [1, 0]),
+    opacity: interpolate(
+      translateX.value,
+      [-SWIPE_THRESHOLD, -16],
+      [1, 0],
+      Extrapolation.CLAMP,
+    ),
   }));
 
   const [triedFileUri, setTriedFileUri] = useState(false);
@@ -173,11 +187,11 @@ export function SwipeCard({
   return (
     <View style={styles.stack}>
       <Animated.View pointerEvents="none" style={[styles.reveal, styles.revealKeep, keepRevealStyle]}>
-        <Ionicons name="thumbs-up" size={64} color="#4ADE80" />
+        <Ionicons name="thumbs-up" size={52} color="#4ADE80" />
         <Text style={[styles.revealText, { color: '#4ADE80' }]}>Simpan</Text>
       </Animated.View>
       <Animated.View pointerEvents="none" style={[styles.reveal, styles.revealTrash, trashRevealStyle]}>
-        <Ionicons name="trash" size={64} color="#F87171" />
+        <Ionicons name="trash" size={52} color="#F87171" />
         <Text style={[styles.revealText, { color: '#F87171' }]}>Buang</Text>
       </Animated.View>
       {nextItem ? (
@@ -186,7 +200,9 @@ export function SwipeCard({
             styles.nextCard,
             { backgroundColor: theme.surfaceContainer, borderColor: theme.border },
           ]}
-          accessibilityElementsHidden>
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          pointerEvents="none">
           <Image
             source={{ uri: nextItem.id }}
             style={[StyleSheet.absoluteFill, styles.nextImage]}
@@ -241,6 +257,7 @@ const styles = StyleSheet.create({
   stack: { flex: 1 },
   nextCard: {
     zIndex: 0,
+    elevation: 0,
     position: 'absolute',
     left: 12,
     right: 12,
@@ -253,6 +270,7 @@ const styles = StyleSheet.create({
   nextImage: { opacity: 0.8 },
   card: {
     zIndex: 2,
+    elevation: 2,
     flex: 1,
     borderRadius: 20,
     borderWidth: 1,
@@ -260,6 +278,7 @@ const styles = StyleSheet.create({
   },
   reveal: {
     zIndex: 1,
+    elevation: 1,
     position: 'absolute',
     left: 0,
     right: 0,
@@ -270,24 +289,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 10,
   },
-  revealKeep: { backgroundColor: '#052E22', alignItems: 'flex-start', paddingLeft: 36 },
-  revealTrash: { backgroundColor: '#3B0A0A', alignItems: 'flex-end', paddingRight: 36 },
-  revealText: { fontFamily: fonts.bodySemi, fontSize: 40, letterSpacing: 0.5 },
-  label: {
-    position: 'absolute',
-    top: 24,
-    borderWidth: 3,
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    opacity: 0.92,
-  },
-  labelKeep: { left: 20, transform: [{ rotate: '-8deg' }] },
-  labelTrash: { right: 20, transform: [{ rotate: '8deg' }] },
-  labelSkip: { alignSelf: 'center', transform: [{ rotate: '-4deg' }] },
-  labelText: { fontFamily: fonts.bodySemi, fontSize: 18, letterSpacing: 1 },
+  revealKeep: { backgroundColor: '#052E22', alignItems: 'flex-start', paddingLeft: 8 },
+  revealTrash: { backgroundColor: '#3B0A0A', alignItems: 'flex-end', paddingRight: 8 },
+  revealText: { fontFamily: fonts.bodySemi, fontSize: 28, letterSpacing: -0.2 },
   playButton: {
     position: 'absolute',
+    zIndex: 3,
     alignSelf: 'center',
     top: '42%',
     width: 76,

@@ -83,7 +83,7 @@ export function SwipeScreen({
               style={[
                 styles.progressFill,
                 {
-                  backgroundColor: theme.secondary,
+                  backgroundColor: theme.primary,
                   width: `${items.length === 0 ? 0 : (Math.min(index + 1, items.length) / items.length) * 100}%`,
                 },
               ]}
@@ -109,14 +109,12 @@ export function SwipeScreen({
       </View>
 
       {marked.length > 0 ? (
-        <View style={styles.pillWrap}>
-          <View style={[styles.trashPill, { backgroundColor: theme.trashContainer }]}>
-            <Ionicons name="trash-outline" size={14} color={theme.onTrashContainer} />
-            <Text style={[styles.trashPillText, { color: theme.onTrashContainer }]}>
-              {marked.length} ditandai buang · {formatBytes(markedTotal.total)}
-              {markedTotal.unknownCount > 0 ? ' + belum terhitung' : ''}
-            </Text>
-          </View>
+        <View style={styles.markedSummary} accessibilityLiveRegion="polite">
+          <Ionicons name="trash-outline" size={14} color={theme.trash} />
+          <Text style={[styles.markedSummaryText, { color: theme.textMuted }]}>
+            {marked.length} di keranjang · {formatBytes(markedTotal.total)} terhitung
+            {markedTotal.unknownCount > 0 ? ' + belum terhitung' : ''}
+          </Text>
         </View>
       ) : null}
 
@@ -131,9 +129,19 @@ export function SwipeScreen({
         <StateView
           icon="checkmark-done-circle-outline"
           title="Sesi selesai"
+          summaryValue={marked.length > 0 ? formatBytes(markedTotal.total) : undefined}
+          summaryLabel={
+            marked.length > 0
+              ? `terhitung di keranjang · ${marked.length} item ditandai buang, belum dihapus${
+                  markedTotal.unknownCount > 0
+                    ? ` · ${markedTotal.unknownCount} belum terhitung`
+                    : ''
+                }`
+              : undefined
+          }
           message={
             marked.length > 0
-              ? `${marked.length} item ditandai buang dengan total terhitung ${formatBytes(markedTotal.total)}. Belum ada yang dihapus, tinjau dulu di keranjang.`
+              ? 'Tinjau pilihan ini di keranjang sebelum menghapus.'
               : 'Tidak ada item yang ditandai buang di sesi ini. Galeri kamu aman.'
           }>
           {marked.length > 0 ? (
@@ -166,8 +174,8 @@ export function SwipeScreen({
                 styles.actionButton,
                 { borderColor: theme.border, backgroundColor: theme.surface, opacity: pressed ? 0.75 : 1 },
               ]}>
-              <Ionicons name="arrow-up-outline" size={22} color={theme.textMuted} />
-              <Text style={[styles.actionText, { color: theme.textMuted }]}>Lewati</Text>
+              <Ionicons name="arrow-up-outline" size={22} color={theme.skip} />
+              <Text style={[styles.actionText, { color: theme.skip }]}>Lewati</Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"
@@ -199,26 +207,24 @@ const styles = StyleSheet.create({
   headerButton: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: 16,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   headerText: { flex: 1, alignItems: 'center' },
-  title: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 22 },
+  title: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 20 },
   progress: { fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 16, textAlign: 'center' },
-  progressTrack: { width: 112, height: 4, borderRadius: 2, overflow: 'hidden', marginTop: 4 },
-  progressFill: { height: '100%', borderRadius: 2 },
-  pillWrap: { alignItems: 'center', paddingBottom: 4 },
-  trashPill: {
+  progressTrack: { width: 112, height: 2, borderRadius: 1, overflow: 'hidden', marginTop: 4 },
+  progressFill: { height: '100%' },
+  markedSummary: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
+    paddingBottom: 4,
   },
-  trashPillText: { fontFamily: fonts.bodySemi, fontSize: 12 },
+  markedSummaryText: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16 },
   cardWrap: { flex: 1, paddingHorizontal: 16, paddingVertical: 10 },
   actions: {
     flexDirection: 'row',
@@ -230,7 +236,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 60,
     borderWidth: 1,
-    borderRadius: 20,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'column',
