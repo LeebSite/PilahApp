@@ -240,6 +240,7 @@ export function SwipeCard({
 const styles = StyleSheet.create({
   stack: { flex: 1 },
   nextCard: {
+    zIndex: 0,
     position: 'absolute',
     left: 12,
     right: 12,
@@ -251,12 +252,14 @@ const styles = StyleSheet.create({
   },
   nextImage: { opacity: 0.8 },
   card: {
+    zIndex: 2,
     flex: 1,
     borderRadius: 20,
     borderWidth: 1,
     overflow: 'hidden',
   },
   reveal: {
+    zIndex: 1,
     position: 'absolute',
     left: 0,
     right: 0,
