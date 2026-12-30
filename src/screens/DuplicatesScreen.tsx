@@ -77,12 +77,17 @@ export function DuplicatesScreen({
           </StateView>
         ) : (
           <>
-            <Text style={[styles.summary, { color: theme.textMuted }]}>
-              {remaining.length} kelompok · berpotensi lega {formatBytes(totalReclaimable)}
-              {remaining.some((group) => group.unknownSizeCount > 0)
-                ? ' (sebagian ukuran belum terhitung)'
-                : ''}
-            </Text>
+            <View style={[styles.summary, { borderBottomColor: theme.border }]}>
+              <Text style={[styles.summaryValue, { color: theme.text }]}>
+                {formatBytes(totalReclaimable)}
+              </Text>
+              <Text style={[styles.summaryLabel, { color: theme.textMuted }]}>
+                potensi ruang dari {remaining.length} kelompok tersisa
+                {remaining.some((group) => group.unknownSizeCount > 0)
+                  ? ' · sebagian ukuran belum terhitung'
+                  : ''}
+              </Text>
+            </View>
             {remaining.map((group) => (
               <DuplicateGroupCard key={group.id} group={group} onMark={() => mark(group)} />
             ))}
@@ -106,17 +111,11 @@ function DuplicateGroupCard({
     <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
       <View style={styles.cardHeader}>
         <View
-          style={[
-            styles.kindBadge,
-            {
-              backgroundColor:
-                group.kind === 'exact' ? theme.trashContainer : theme.skipContainer,
-            },
-          ]}>
+          style={styles.kindBadge}>
           <Text
             style={[
               styles.kindText,
-              { color: group.kind === 'exact' ? theme.onTrashContainer : theme.skip },
+              { color: theme.textMuted },
             ]}>
             {group.kind === 'exact' ? 'Duplikat persis' : 'Mirip, jepretan beruntun'}
           </Text>
@@ -140,6 +139,7 @@ function DuplicateGroupCard({
       <PrimaryButton
         label={`Tandai ${othersCount} foto lain ke keranjang`}
         icon="trash-outline"
+        destructive
         onPress={onMark}
       />
     </View>
@@ -179,9 +179,16 @@ const styles = StyleSheet.create({
     marginLeft: -12,
   },
   headerText: { flex: 1, gap: 4 },
-  title: { fontFamily: fonts.display, fontSize: 24, lineHeight: 30 },
-  subtitle: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
-  summary: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 20 },
+  title: { fontFamily: fonts.display, fontSize: 26, lineHeight: 30 },
+  subtitle: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
+  summary: { gap: 2, paddingBottom: 8, borderBottomWidth: StyleSheet.hairlineWidth },
+  summaryValue: {
+    fontFamily: fonts.display,
+    fontSize: 40,
+    lineHeight: 44,
+    fontVariant: ['tabular-nums'],
+  },
+  summaryLabel: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
   card: { borderRadius: 20, borderWidth: 1, padding: 16, gap: 12 },
   cardHeader: {
     flexDirection: 'row',
@@ -189,7 +196,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 12,
   },
-  kindBadge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  kindBadge: { paddingVertical: 4 },
   kindText: { fontFamily: fonts.bodySemi, fontSize: 12 },
   cardMeta: { fontFamily: fonts.bodySemi, fontSize: 12 },
   thumbs: { gap: 10, paddingRight: 4 },
