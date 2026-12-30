@@ -128,19 +128,11 @@ export function SwipeCard({
   const skipLabelStyle = useAnimatedStyle(() => ({
     opacity: interpolate(translateY.value, [-SWIPE_THRESHOLD, -24], [1, 0]),
   }));
-  const keepGlowStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(translateX.value, [12, SWIPE_THRESHOLD], [0, 1]),
+  const keepRevealStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(translateX.value, [16, SWIPE_THRESHOLD], [0, 1]),
   }));
-  const trashGlowStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(translateX.value, [-SWIPE_THRESHOLD, -12], [1, 0]),
-  }));
-  const keepIconStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(translateX.value, [24, SWIPE_THRESHOLD], [0, 1]),
-    transform: [{ scale: interpolate(translateX.value, [24, SWIPE_THRESHOLD], [0.7, 1]) }],
-  }));
-  const trashIconStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(translateX.value, [-SWIPE_THRESHOLD, -24], [1, 0]),
-    transform: [{ scale: interpolate(translateX.value, [-SWIPE_THRESHOLD, -24], [1, 0.7]) }],
+  const trashRevealStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(translateX.value, [-SWIPE_THRESHOLD, -16], [1, 0]),
   }));
 
   const [triedFileUri, setTriedFileUri] = useState(false);
@@ -180,6 +172,14 @@ export function SwipeCard({
 
   return (
     <View style={styles.stack}>
+      <Animated.View pointerEvents="none" style={[styles.reveal, styles.revealKeep, keepRevealStyle]}>
+        <Ionicons name="thumbs-up" size={64} color="#4ADE80" />
+        <Text style={[styles.revealText, { color: '#4ADE80' }]}>Simpan</Text>
+      </Animated.View>
+      <Animated.View pointerEvents="none" style={[styles.reveal, styles.revealTrash, trashRevealStyle]}>
+        <Ionicons name="trash" size={64} color="#F87171" />
+        <Text style={[styles.revealText, { color: '#F87171' }]}>Buang</Text>
+      </Animated.View>
       {nextItem ? (
         <View
           style={[
@@ -211,26 +211,6 @@ export function SwipeCard({
             accessibilityIgnoresInvertColors
           />
         )}
-
-        <Animated.View pointerEvents="none" style={[styles.edgeGlow, styles.edgeGlowKeep, keepGlowStyle]} />
-        <Animated.View pointerEvents="none" style={[styles.edgeGlow, styles.edgeGlowTrash, trashGlowStyle]} />
-        <Animated.View pointerEvents="none" style={[styles.edgeIcon, styles.edgeIconKeep, keepIconStyle]}>
-          <Ionicons name="folder" size={20} color="#FFFFFF" />
-          <Text style={styles.edgeIconText}>Simpan</Text>
-        </Animated.View>
-        <Animated.View pointerEvents="none" style={[styles.edgeIcon, styles.edgeIconTrash, trashIconStyle]}>
-          <Ionicons name="trash" size={20} color="#FFFFFF" />
-          <Text style={styles.edgeIconText}>Buang</Text>
-        </Animated.View>
-        <Animated.View pointerEvents="none" style={[styles.label, styles.labelKeep, { borderColor: theme.keep, backgroundColor: theme.surface }, keepLabelStyle]}>
-          <Text style={[styles.labelText, { color: theme.keep }]}>SIMPAN</Text>
-        </Animated.View>
-        <Animated.View pointerEvents="none" style={[styles.label, styles.labelTrash, { borderColor: theme.trash, backgroundColor: theme.surface }, trashLabelStyle]}>
-          <Text style={[styles.labelText, { color: theme.trash }]}>BUANG</Text>
-        </Animated.View>
-        <Animated.View pointerEvents="none" style={[styles.label, styles.labelSkip, { borderColor: theme.skip, backgroundColor: theme.surface }, skipLabelStyle]}>
-          <Text style={[styles.labelText, { color: theme.skip }]}>LEWATI</Text>
-        </Animated.View>
 
         <View style={styles.metaBar} pointerEvents="none">
           <Text style={styles.metaText} numberOfLines={2}>
@@ -276,13 +256,20 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     overflow: 'hidden',
   },
-  edgeGlow: { position: 'absolute', top: '30%', bottom: '30%', width: 5, borderRadius: 3 },
-  edgeGlowKeep: { left: 0, backgroundColor: '#34D399', shadowColor: '#047857', shadowOpacity: 0.55, shadowRadius: 16, shadowOffset: { width: 10, height: 0 } },
-  edgeGlowTrash: { right: 0, backgroundColor: '#F87171', shadowColor: '#C83232', shadowOpacity: 0.55, shadowRadius: 16, shadowOffset: { width: -10, height: 0 } },
-  edgeIcon: { position: 'absolute', top: '46%', width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  edgeIconKeep: { left: 14, backgroundColor: 'rgba(4,120,87,0.92)' },
-  edgeIconTrash: { right: 14, backgroundColor: 'rgba(200,50,50,0.92)' },
-  edgeIconText: { display: 'none' },
+  reveal: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+  },
+  revealKeep: { backgroundColor: '#052E22', alignItems: 'flex-start', paddingLeft: 36 },
+  revealTrash: { backgroundColor: '#3B0A0A', alignItems: 'flex-end', paddingRight: 36 },
+  revealText: { fontFamily: fonts.bodySemi, fontSize: 40, letterSpacing: 0.5 },
   label: {
     position: 'absolute',
     top: 24,
