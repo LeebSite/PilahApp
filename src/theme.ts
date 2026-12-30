@@ -37,13 +37,13 @@ export type Theme = {
 
 const light: Theme = {
   isDark: false,
-  background: '#F7F7F4',
-  surface: '#FFFFFF',
-  surfaceMuted: '#F1F1ED',
-  surfaceContainer: '#E8E8E3',
+  background: '#F6F5F0',
+  surface: '#FFFEFA',
+  surfaceMuted: '#F0EFE9',
+  surfaceContainer: '#E8E7DF',
   text: '#181A18',
   textMuted: '#5A5E5B',
-  border: '#E2E2DC',
+  border: '#E2E0D8',
   primary: '#047857',
   onPrimary: '#FFFFFF',
   primaryContainer: '#E8F7F0',

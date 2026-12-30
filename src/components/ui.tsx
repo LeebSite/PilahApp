@@ -78,12 +78,16 @@ export function StateView({
   message,
   children,
   loading,
+  summaryValue,
+  summaryLabel,
 }: {
   icon: IconName;
   title: string;
   message: string;
   children?: ReactNode;
   loading?: boolean;
+  summaryValue?: string;
+  summaryLabel?: string;
 }) {
   const theme = useTheme();
   return (
@@ -91,10 +95,20 @@ export function StateView({
       {loading ? (
         <ActivityIndicator size="large" color={theme.text} />
       ) : (
-        <View style={[styles.stateIcon, { backgroundColor: theme.surfaceMuted }]}>
-          <Ionicons name={icon} size={30} color={theme.text} />
-        </View>
+        <Ionicons name={icon} size={30} color={theme.textMuted} />
       )}
+      {summaryValue ? (
+        <View style={styles.stateSummary}>
+          <Text style={[styles.stateSummaryValue, { color: theme.text }]}>
+            {summaryValue}
+          </Text>
+          {summaryLabel ? (
+            <Text style={[styles.stateSummaryLabel, { color: theme.textMuted }]}>
+              {summaryLabel}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
       <Text style={[styles.stateTitle, { color: theme.text }]}>{title}</Text>
       <Text style={[styles.stateMessage, { color: theme.textMuted }]}>{message}</Text>
       {children ? <View style={styles.stateActions}>{children}</View> : null}
@@ -112,7 +126,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
   },
-  primaryButtonText: { fontFamily: fonts.bodySemi, fontSize: 15 },
+  primaryButtonText: { fontFamily: fonts.bodySemi, fontSize: 16 },
   ghostButton: {
     minHeight: 56,
     borderRadius: 16,
@@ -123,7 +137,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
   },
-  ghostButtonText: { fontFamily: fonts.bodySemi, fontSize: 15 },
+  ghostButtonText: { fontFamily: fonts.bodySemi, fontSize: 16 },
   state: {
     flex: 1,
     alignItems: 'center',
@@ -131,14 +145,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 32,
     gap: 12,
   },
-  stateIcon: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
+  stateSummary: { alignItems: 'center', gap: 2 },
+  stateSummaryValue: {
+    fontFamily: fonts.display,
+    fontSize: 40,
+    lineHeight: 44,
+    fontVariant: ['tabular-nums'],
   },
-  stateTitle: { fontFamily: fonts.displaySemi, fontSize: 22, textAlign: 'center' },
-  stateMessage: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, textAlign: 'center' },
+  stateSummaryLabel: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, textAlign: 'center' },
+  stateTitle: { fontFamily: fonts.displaySemi, fontSize: 26, lineHeight: 30, textAlign: 'center' },
+  stateMessage: { fontFamily: fonts.body, fontSize: 16, lineHeight: 22, textAlign: 'center' },
   stateActions: { alignSelf: 'stretch', gap: 12, marginTop: 8 },
 });
