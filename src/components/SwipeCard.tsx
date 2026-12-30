@@ -215,11 +215,11 @@ export function SwipeCard({
         <Animated.View pointerEvents="none" style={[styles.edgeGlow, styles.edgeGlowKeep, keepGlowStyle]} />
         <Animated.View pointerEvents="none" style={[styles.edgeGlow, styles.edgeGlowTrash, trashGlowStyle]} />
         <Animated.View pointerEvents="none" style={[styles.edgeIcon, styles.edgeIconKeep, keepIconStyle]}>
-          <Ionicons name="folder" size={34} color="#FFFFFF" />
+          <Ionicons name="folder" size={20} color="#FFFFFF" />
           <Text style={styles.edgeIconText}>Simpan</Text>
         </Animated.View>
         <Animated.View pointerEvents="none" style={[styles.edgeIcon, styles.edgeIconTrash, trashIconStyle]}>
-          <Ionicons name="trash" size={34} color="#FFFFFF" />
+          <Ionicons name="trash" size={20} color="#FFFFFF" />
           <Text style={styles.edgeIconText}>Buang</Text>
         </Animated.View>
         <Animated.View pointerEvents="none" style={[styles.label, styles.labelKeep, { borderColor: theme.keep, backgroundColor: theme.surface }, keepLabelStyle]}>
@@ -249,7 +249,7 @@ export function SwipeCard({
           {videoLoading ? (
             <ActivityIndicator color="#FFFFFF" />
           ) : (
-            <Ionicons name="play" size={34} color="#FFFFFF" />
+            <Ionicons name="play" size={20} color="#FFFFFF" />
           )}
         </Pressable>
       ) : null}
@@ -276,13 +276,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     overflow: 'hidden',
   },
-  edgeGlow: { position: 'absolute', top: 72, bottom: 72, width: 88, borderRadius: 44 },
-  edgeGlowKeep: { left: 0, backgroundColor: 'rgba(4,120,87,0.38)', shadowColor: '#047857', shadowOpacity: 0.9, shadowRadius: 36, shadowOffset: { width: 24, height: 0 } },
-  edgeGlowTrash: { right: 0, backgroundColor: 'rgba(200,50,50,0.38)', shadowColor: '#C83232', shadowOpacity: 0.9, shadowRadius: 36, shadowOffset: { width: -24, height: 0 } },
-  edgeIcon: { position: 'absolute', top: '42%', width: 92, height: 92, borderRadius: 46, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  edgeIconKeep: { left: 22, backgroundColor: 'rgba(4,120,87,0.88)' },
-  edgeIconTrash: { right: 22, backgroundColor: 'rgba(200,50,50,0.88)' },
-  edgeIconText: { fontFamily: fonts.bodySemi, color: '#FFFFFF', fontSize: 14 },
+  edgeGlow: { position: 'absolute', top: '30%', bottom: '30%', width: 5, borderRadius: 3 },
+  edgeGlowKeep: { left: 0, backgroundColor: '#34D399', shadowColor: '#047857', shadowOpacity: 0.55, shadowRadius: 16, shadowOffset: { width: 10, height: 0 } },
+  edgeGlowTrash: { right: 0, backgroundColor: '#F87171', shadowColor: '#C83232', shadowOpacity: 0.55, shadowRadius: 16, shadowOffset: { width: -10, height: 0 } },
+  edgeIcon: { position: 'absolute', top: '46%', width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  edgeIconKeep: { left: 14, backgroundColor: 'rgba(4,120,87,0.92)' },
+  edgeIconTrash: { right: 14, backgroundColor: 'rgba(200,50,50,0.92)' },
+  edgeIconText: { display: 'none' },
   label: {
     position: 'absolute',
     top: 24,
