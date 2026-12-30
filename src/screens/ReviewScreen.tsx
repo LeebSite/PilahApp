@@ -67,9 +67,12 @@ export function ReviewScreen({
             columnWrapperStyle={styles.gridRow}
             ListHeaderComponent={
               <View style={styles.summary}>
-                <Text style={[styles.total, { color: theme.primary }]}>
-                  Total terhitung {formatBytes(total)}
-                  {unknownCount > 0 ? `, ${unknownCount} item belum terhitung` : ''}
+                <Text style={[styles.total, { color: theme.text }]}>
+                  {formatBytes(total)}
+                </Text>
+                <Text style={[styles.totalLabel, { color: theme.textMuted }]}>
+                  total di keranjang, belum dihapus
+                  {unknownCount > 0 ? ` · ${unknownCount} item belum terhitung` : ''}
                 </Text>
                 <Text style={[styles.note, { color: theme.textMuted }]}>
                   Ketuk tanda silang untuk membatalkan pilihan.
@@ -114,9 +117,9 @@ export function ReviewScreen({
           />
 
           <View style={[styles.footer, { borderTopColor: theme.border, backgroundColor: theme.background }]}>
-            <View style={[styles.warning, { backgroundColor: theme.warningBackground, borderColor: theme.border }]}>
-              <Ionicons name="information-circle-outline" size={18} color={theme.skip} />
-              <Text style={[styles.warningText, { color: theme.warningText }]}>
+            <View style={[styles.warning, { backgroundColor: theme.surfaceMuted, borderColor: theme.border }]}>
+              <Ionicons name="information-circle-outline" size={18} color={theme.textMuted} />
+              <Text style={[styles.warningText, { color: theme.textMuted }]}>
                 Item masuk Recently Deleted selama 30 hari. Jika iCloud Photos aktif, penghapusan
                 berlaku juga di perangkat lain.
               </Text>
@@ -139,16 +142,22 @@ export function ReviewScreen({
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 12 },
-  headerButton: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  headerButton: { width: 44, height: 44, borderRadius: 16, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   headerText: { flex: 1 },
-  title: { fontFamily: fonts.displaySemi, fontSize: 22, lineHeight: 28 },
-  subtitle: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
+  title: { fontFamily: fonts.displaySemi, fontSize: 26, lineHeight: 30 },
+  subtitle: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
   grid: { paddingHorizontal: 20, paddingBottom: 16, gap: 8 },
   gridRow: { gap: 8 },
-  summary: { gap: 6, paddingVertical: 8, marginBottom: 8, borderBottomWidth: 1, borderBottomColor: 'transparent' },
-  total: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 20 },
-  note: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
-  message: { fontFamily: fonts.bodySemi, fontSize: 13, lineHeight: 18 },
+  summary: { gap: 2, paddingVertical: 8, marginBottom: 8 },
+  total: {
+    fontFamily: fonts.display,
+    fontSize: 40,
+    lineHeight: 44,
+    fontVariant: ['tabular-nums'],
+  },
+  totalLabel: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
+  note: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, marginTop: 4 },
+  message: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 20 },
   cell: { flex: 1, aspectRatio: 1, borderRadius: 12, overflow: 'hidden' },
   videoBadge: {
     position: 'absolute',
