@@ -35,3 +35,13 @@ description: Panduan UI iOS anti slop untuk aplikasi Pilah, kartu foto, dan anim
 - Sesudah mengubah UI jalankan npm run typecheck dan npm test.
 - Jangan ubah logika keputusan, database, kategori, atau layar lain tanpa diminta.
 - Commit Bahasa Indonesia satu fitur satu commit atas nama Muhammad Ghalib Pradipa tanpa Co-authored-by, push hanya ke branch rilis-v060, jangan sentuh main.
+
+## Hero blurry dan kedalaman
+- Arah visual pemilik: hero atas bidang warna hidup gradien emerald ke teal dengan semburat kuning lembut di sudut, terasa blurry dan berkedalaman, bukan flat. Ini satu-satunya bidang gradien besar di layar.
+- Angka pahlawan besar di atas hero, dua kolom dipisah garis vertikal tipis tembus pandang, chip kecil kaca transparan untuk keterangan.
+- Token: gelap latar #0B0F0E kartu #161C1A terangkat #1D2421 teks #F4F7F5 pendukung #9AA8A2. Terang latar #F4F6F4 kartu #FFFFFF teks #12211B pendukung #5C6B64. Emerald #047857, emerald terang #34D399, teal hero #0D9488, semburat kuning #F59E0B opacity rendah, merah Buang #DC2626, amber Lewati #D97706.
+- Hero sama di mode terang dan gelap, permukaan di bawahnya yang berubah. Teks hero putih, pendukung rgba(255,255,255,0.78), chip kaca rgba(255,255,255,0.16).
+- Rasa blurry berlapis: dasar emerald, teal opacity 0.55 kanan atas, kuning opacity 0.28 sudut kanan bawah, putih opacity 0.06 kiri atas, lapisan dekoratif pointerEvents none, overflow hidden radius hero bawah 28.
+- Jangan tambah dependensi gradien tanpa persetujuan. Cek package.json, bila expo-linear-gradient belum ada pakai lapisan View bertumpuk.
+- Radius kartu 20, kartu kecil 16, tombol 16, chip 999. Margin layar 16, jarak kartu 12, padding kartu 16.
+- Jangan ambil tab bawah, grafik, atau isi aplikasi keuangan dari referensi. Ambil hero, hierarki angka, dan permukaan kartunya saja.
