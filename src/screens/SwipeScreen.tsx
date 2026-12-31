@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { SwipeCard } from '../components/SwipeCard';
 import { GhostButton, PrimaryButton, StateView } from '../components/ui';
 import { formatBytes, totalKnownBytes } from '../lib/format';
-import { fonts, useTheme } from '../theme';
+import { fonts, typeScale, useTheme } from '../theme';
 import type { Decision, MediaItem } from '../types';
 
 export function SwipeScreen({
@@ -109,9 +109,14 @@ export function SwipeScreen({
       </View>
 
       {marked.length > 0 ? (
-        <View style={styles.markedSummary} accessibilityLiveRegion="polite">
+        <View
+          style={[
+            styles.markedSummary,
+            { backgroundColor: theme.trashContainer, borderColor: theme.border },
+          ]}
+          accessibilityLiveRegion="polite">
           <Ionicons name="trash-outline" size={14} color={theme.trash} />
-          <Text style={[styles.markedSummaryText, { color: theme.textMuted }]}>
+          <Text style={[styles.markedSummaryText, { color: theme.onTrashContainer }]}>
             {marked.length} di keranjang · {formatBytes(markedTotal.total)} terhitung
             {markedTotal.unknownCount > 0 ? ' + belum terhitung' : ''}
           </Text>
@@ -213,18 +218,23 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   headerText: { flex: 1, alignItems: 'center' },
-  title: { fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 20 },
-  progress: { fontFamily: fonts.bodySemi, fontSize: 12, lineHeight: 16, textAlign: 'center' },
-  progressTrack: { width: 112, height: 2, borderRadius: 1, overflow: 'hidden', marginTop: 4 },
+  title: { fontFamily: fonts.bodySemi, ...typeScale.title },
+  progress: { fontFamily: fonts.bodySemi, ...typeScale.caption, textAlign: 'center' },
+  progressTrack: { width: 112, height: 4, borderRadius: 2, overflow: 'hidden', marginTop: 4 },
   progressFill: { height: '100%' },
   markedSummary: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    paddingBottom: 4,
+    paddingHorizontal: 10,
+    minHeight: 32,
+    alignSelf: 'center',
+    borderRadius: 999,
+    borderWidth: 1,
+    marginBottom: 4,
   },
-  markedSummaryText: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16 },
+  markedSummaryText: { fontFamily: fonts.bodySemi, ...typeScale.caption },
   cardWrap: { flex: 1, paddingHorizontal: 16, paddingVertical: 10 },
   actions: {
     flexDirection: 'row',
@@ -236,12 +246,12 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 60,
     borderWidth: 1,
-    borderRadius: 16,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'column',
     gap: 4,
     paddingVertical: 10,
   },
-  actionText: { fontFamily: fonts.bodySemi, fontSize: 12 },
+  actionText: { fontFamily: fonts.bodySemi, ...typeScale.sub },
 });

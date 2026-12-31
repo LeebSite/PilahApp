@@ -187,11 +187,13 @@ export function SwipeCard({
   return (
     <View style={styles.stack}>
       <Animated.View pointerEvents="none" style={[styles.reveal, styles.revealKeep, keepRevealStyle]}>
-        <Ionicons name="thumbs-up" size={52} color="#4ADE80" />
+        <Ionicons name="thumbs-up" size={64} color="#4ADE80" />
         <Text style={[styles.revealText, { color: '#4ADE80' }]}>Simpan</Text>
       </Animated.View>
-      <Animated.View pointerEvents="none" style={[styles.reveal, styles.revealTrash, trashRevealStyle]}>
-        <Ionicons name="trash" size={52} color="#F87171" />
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.reveal, styles.revealTrash, trashRevealStyle]}>
+        <Ionicons name="trash" size={64} color="#F87171" />
         <Text style={[styles.revealText, { color: '#F87171' }]}>Buang</Text>
       </Animated.View>
       {nextItem ? (
@@ -211,29 +213,29 @@ export function SwipeCard({
         </View>
       ) : null}
       <GestureDetector gesture={pan}>
-      <Animated.View
-        style={[styles.card, { backgroundColor: '#000000', borderColor: theme.border }, cardStyle]}
-        accessibilityLabel={`Pratinjau ${item.mediaType === 'video' ? 'video' : 'foto'} ${item.filename ?? ''}`}>
-        {videoUri ? (
-          <VideoPreview
-            uri={videoUri}
-            onError={handleVideoError}
-          />
-        ) : (
-          <Image
-            source={{ uri: item.id }}
-            style={StyleSheet.absoluteFill}
-            resizeMode="contain"
-            accessibilityIgnoresInvertColors
-          />
-        )}
+        <Animated.View
+          style={[styles.card, { backgroundColor: '#000000', borderColor: theme.border }, cardStyle]}
+          accessibilityLabel={`Pratinjau ${item.mediaType === 'video' ? 'video' : 'foto'} ${item.filename ?? ''}`}>
+          {videoUri ? (
+            <VideoPreview
+              uri={videoUri}
+              onError={handleVideoError}
+            />
+          ) : (
+            <Image
+              source={{ uri: item.id }}
+              style={StyleSheet.absoluteFill}
+              resizeMode="contain"
+              accessibilityIgnoresInvertColors
+            />
+          )}
 
-        <View style={styles.metaBar} pointerEvents="none">
-          <Text style={styles.metaText} numberOfLines={2}>
-            {metaParts.join('  ·  ')}
-          </Text>
-          {videoError ? <Text style={styles.metaError}>{videoError}</Text> : null}
-        </View>
+          <View style={styles.metaBar} pointerEvents="none">
+            <Text style={styles.metaText} numberOfLines={2}>
+              {metaParts.join('  ·  ')}
+            </Text>
+            {videoError ? <Text style={styles.metaError}>{videoError}</Text> : null}
+          </View>
         </Animated.View>
       </GestureDetector>
       {item.mediaType === 'video' && !videoUri ? (
@@ -245,7 +247,7 @@ export function SwipeCard({
           {videoLoading ? (
             <ActivityIndicator color="#FFFFFF" />
           ) : (
-            <Ionicons name="play" size={20} color="#FFFFFF" />
+            <Ionicons name="play" size={34} color="#FFFFFF" />
           )}
         </Pressable>
       ) : null}
@@ -262,7 +264,7 @@ const styles = StyleSheet.create({
     left: 12,
     right: 12,
     top: 12,
-    bottom: 0,
+    bottom: 12,
     borderRadius: 20,
     borderWidth: 1,
     overflow: 'hidden',
@@ -289,9 +291,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 10,
   },
-  revealKeep: { backgroundColor: '#052E22', alignItems: 'flex-start', paddingLeft: 8 },
-  revealTrash: { backgroundColor: '#3B0A0A', alignItems: 'flex-end', paddingRight: 8 },
-  revealText: { fontFamily: fonts.bodySemi, fontSize: 28, letterSpacing: -0.2 },
+  revealKeep: { backgroundColor: '#052E22', alignItems: 'flex-start', paddingLeft: 36 },
+  revealTrash: { backgroundColor: '#3B0A0A', alignItems: 'flex-end', paddingRight: 36 },
+  revealText: { fontFamily: fonts.displaySemi, fontSize: 40, lineHeight: 44, letterSpacing: -0.2 },
   playButton: {
     position: 'absolute',
     zIndex: 3,
