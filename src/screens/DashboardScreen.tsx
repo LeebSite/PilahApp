@@ -67,8 +67,6 @@ export function DashboardScreen({
     );
   }
 
-  const usedBytes = Math.max(storage.totalBytes - storage.availableBytes, 0);
-  const usedRatio = storage.totalBytes > 0 ? usedBytes / storage.totalBytes : 0;
   const formatCount = (value: number) => value.toLocaleString('id-ID');
 
   const categories: {
@@ -150,19 +148,19 @@ export function DashboardScreen({
     },
   ];
 
-  const gaugeDots = Array.from({ length: 25 }, (_, index) => {
-    const angle = Math.PI - (index / 24) * Math.PI;
-    return {
-      left: 130 + Math.cos(angle) * 112,
-      top: 112 - Math.sin(angle) * 100,
-      filled: index / 24 <= usedRatio,
-    };
-  });
-
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]}>
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={[styles.hero, { borderBottomColor: theme.border }]}>
+        <View
+          style={[
+            styles.hero,
+            {
+              backgroundColor: '#047857',
+            },
+          ]}>
+          <View pointerEvents="none" style={[styles.heroGlow, styles.heroGlowTeal]} />
+          <View pointerEvents="none" style={[styles.heroGlow, styles.heroGlowAmber]} />
+          <View pointerEvents="none" style={[styles.heroGlow, styles.heroGlowLight]} />
           <View style={styles.heroHeader}>
             <Image
               source={require('../../assets/icon.png')}
@@ -175,44 +173,51 @@ export function DashboardScreen({
                 Bereskan galeri dengan keputusanmu.
               </Text>
             </View>
-            <View
-              style={styles.offlineNote}
-              accessibilityLabel="Mode offline aktif, foto tidak diunggah">
-              <Ionicons name="cloud-offline-outline" size={16} color={theme.textMuted} />
-              <Text style={[styles.offlineText, { color: theme.textMuted }]}>Offline</Text>
+            <View style={styles.accessChip}>
+              <Ionicons
+                name={limitedAccess ? 'images-outline' : 'checkmark-circle-outline'}
+                size={14}
+                color="#FFFFFF"
+              />
+              <Text style={[styles.accessText, { color: theme.heroText }]}>
+                {limitedAccess ? 'Akses terbatas' : 'Galeri aktif'}
+              </Text>
             </View>
           </View>
 
-          <View
-            style={styles.gauge}
-            accessibilityLabel={`Terpakai ${formatBytes(usedBytes)} dari ${formatBytes(storage.totalBytes)}, tersisa ${formatBytes(storage.availableBytes)}`}>
-            {gaugeDots.map((dot, index) => (
-              <View
-                key={index}
-                style={[
-                  styles.gaugeDot,
-                  {
-                    left: dot.left,
-                    top: dot.top,
-                    backgroundColor: dot.filled ? theme.primary : theme.surfaceContainer,
-                  },
-                ]}
-              />
-            ))}
-            <View style={styles.gaugeCenter}>
-              <Text style={[styles.storageValue, { color: theme.heroText }]}>
+          <View style={styles.heroMetrics}>
+            <View style={styles.heroMetric}>
+              <Text style={[styles.metricLabel, { color: theme.heroMuted }]}>Sisa storage</Text>
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                style={[styles.storageValue, { color: theme.heroText }]}>
                 {formatBytes(storage.availableBytes)}
               </Text>
-              <Text style={[styles.storageTotal, { color: theme.heroMuted }]}>
-                tersisa dari {formatBytes(storage.totalBytes)}
+              <Text style={[styles.metricHint, { color: theme.heroMuted }]}>
+                dari {formatBytes(storage.totalBytes)}
+              </Text>
+            </View>
+            <View style={styles.heroDivider} />
+            <View style={styles.heroMetric}>
+              <Text style={[styles.metricLabel, { color: theme.heroMuted }]}>Bisa dibebaskan</Text>
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                style={[styles.reclaimValue, { color: theme.heroText }]}>
+                {formatBytes(stats?.trashKnownBytes ?? 0)}
+              </Text>
+              <Text style={[styles.metricHint, { color: theme.heroMuted }]}>
+                {formatCount(trashCount)} item di keranjang
               </Text>
             </View>
           </View>
-          <Text style={[styles.storageNote, { color: theme.heroMuted }]}>
-            {formatCount(storage.photoCount)} foto · {formatCount(storage.videoCount)} video ·{' '}
-            {formatCount(storage.remainingPhotoCount + storage.remainingVideoCount)} belum
-            ditinjau{limitedAccess ? ' · akses terbatas' : ''}
-          </Text>
+          <View style={styles.heroChip}>
+            <Ionicons name="images-outline" size={14} color="#FFFFFF" />
+            <Text style={[styles.heroChipText, { color: theme.heroText }]}>
+              {formatCount(storage.photoCount)} foto · {formatCount(storage.videoCount)} video
+            </Text>
+          </View>
         </View>
 
         {trashCount > 0 ? (
@@ -223,20 +228,24 @@ export function DashboardScreen({
             style={({ pressed }) => [
               styles.trashBanner,
               {
+                backgroundColor: theme.surface,
                 borderColor: theme.border,
                 opacity: pressed ? 0.85 : 1,
               },
             ]}>
-            <Ionicons name="trash-outline" size={22} color={theme.trash} />
+            <View style={[styles.trashIcon, { backgroundColor: theme.trashContainer }]}>
+              <Ionicons name="trash-outline" size={22} color={theme.trash} />
+            </View>
             <View style={styles.trashTextWrap}>
-              <Text style={[styles.trashTitle, { color: theme.text }]}>
-                {trashCount} item di keranjang
-              </Text>
+              <Text style={[styles.trashTitle, { color: theme.text }]}>Keranjang peninjauan</Text>
               <Text style={[styles.trashSubtitle, { color: theme.textMuted }]}>
-                Belum dihapus. Tinjau dulu sebelum menghapus.
+                {trashCount} item · {formatBytes(stats?.trashKnownBytes ?? 0)} terhitung
+                {stats?.trashUnknownCount ? ' · sebagian belum terhitung' : ''}
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={20} color={theme.textMuted} />
+            <View style={styles.reviewPill}>
+              <Text style={styles.reviewPillText}>Tinjau</Text>
+            </View>
           </Pressable>
         ) : null}
 
@@ -279,63 +288,81 @@ export function DashboardScreen({
               ? 'Item yang sudah Simpan atau Lewati muncul lagi, keputusan lama bisa kamu ubah. Item di keranjang tetap tidak ditampilkan.'
               : 'Hanya item yang belum kamu putuskan. Simpan dan Buang tidak muncul lagi, Lewati kembali setelah 7 hari.'}
           </Text>
-          {categories.map((category, index) => (
-            <Pressable
-              key={category.id}
-              accessibilityRole="button"
-              accessibilityLabel={`Mulai sesi ${category.title}, ${category.count}`}
-              onPress={() => onSelectCategory(category.id)}
-              style={({ pressed }) => [
-                index === 0 ? styles.categoryFirst : styles.categoryRow,
-                index > 0 ? { borderTopWidth: 1, borderTopColor: theme.border } : null,
-                { opacity: pressed ? 0.8 : 1 },
-              ]}>
-              <Ionicons
-                name={category.icon}
-                size={22}
-                color={index === 0 ? theme.primary : theme.textMuted}
-              />
-              <View style={styles.categoryText}>
-                <Text style={[styles.categoryTitle, { color: theme.text }]}>
-                  {category.title}
+          <View style={styles.categoryList}>
+            {categories.map((category, index) => (
+              <Pressable
+                key={category.id}
+                accessibilityRole="button"
+                accessibilityLabel={`Mulai sesi ${category.title}, ${category.count}`}
+                onPress={() => onSelectCategory(category.id)}
+                style={({ pressed }) => [
+                  styles.categoryCard,
+                  { backgroundColor: theme.surface, borderColor: theme.border },
+                  { opacity: pressed ? 0.78 : 1 },
+                ]}>
+                <View
+                  style={[
+                    styles.categoryIcon,
+                    {
+                      backgroundColor: index === 0 ? theme.primaryContainer : theme.surfaceMuted,
+                      borderColor: theme.border,
+                    },
+                  ]}>
+                  <Ionicons
+                    name={category.icon}
+                    size={22}
+                    color={index === 0 ? theme.primary : theme.textMuted}
+                  />
+                </View>
+                <View style={styles.categoryText}>
+                  <Text style={[styles.categoryTitle, { color: theme.text }]}>
+                    {category.title}
+                  </Text>
+                  <Text style={[styles.categorySubtitle, { color: theme.textMuted }]}>
+                    {category.subtitle}
+                  </Text>
+                </View>
+                <Text
+                  numberOfLines={2}
+                  style={[styles.countText, { color: theme.textMuted }]}>
+                  {category.count}
                 </Text>
+                <Ionicons name="chevron-forward" size={18} color={theme.textMuted} />
+              </Pressable>
+            ))}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Pindai duplikat dan foto mirip"
+              onPress={onOpenDuplicates}
+              style={({ pressed }) => [
+                styles.categoryCard,
+                { backgroundColor: theme.surface, borderColor: theme.border },
+                { opacity: pressed ? 0.78 : 1 },
+              ]}>
+              <View
+                style={[
+                  styles.categoryIcon,
+                  { backgroundColor: theme.surfaceMuted, borderColor: theme.border },
+                ]}>
+                <Ionicons name="copy-outline" size={22} color={theme.textMuted} />
+              </View>
+              <View style={styles.categoryText}>
+                <Text style={[styles.categoryTitle, { color: theme.text }]}>Duplikat dan mirip</Text>
                 <Text style={[styles.categorySubtitle, { color: theme.textMuted }]}>
-                  {category.subtitle}
+                  Foto sama persis dan jepretan beruntun
                 </Text>
               </View>
-              <Text
-                numberOfLines={2}
-                style={[styles.countText, { color: theme.textMuted }]}>
-                {category.count}
-              </Text>
               <Ionicons name="chevron-forward" size={18} color={theme.textMuted} />
             </Pressable>
-          ))}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Pindai duplikat dan foto mirip"
-            onPress={onOpenDuplicates}
-            style={({ pressed }) => [
-              styles.categoryRow,
-              {
-                borderTopWidth: 1,
-                borderTopColor: theme.border,
-                opacity: pressed ? 0.8 : 1,
-              },
-            ]}>
-            <Ionicons name="copy-outline" size={22} color={theme.textMuted} />
-            <View style={styles.categoryText}>
-              <Text style={[styles.categoryTitle, { color: theme.text }]}>Duplikat dan mirip</Text>
-              <Text style={[styles.categorySubtitle, { color: theme.textMuted }]}>
-                Foto sama persis dan jepretan beruntun
-              </Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={theme.textMuted} />
-          </Pressable>
+          </View>
         </View>
 
         {stats ? (
-          <View style={[styles.statsCard, { borderTopColor: theme.border }]}>
+          <View
+            style={[
+              styles.statsCard,
+              { backgroundColor: theme.surface, borderColor: theme.border },
+            ]}>
             <Text style={[styles.sectionTitle, { color: theme.text }]}>Hasil bersih-bersihmu</Text>
             <View style={styles.statsGrid}>
               <View style={styles.statBox}>
@@ -403,29 +430,98 @@ export function DashboardScreen({
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  content: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40, gap: 20 },
-  hero: { paddingBottom: 18, borderBottomWidth: StyleSheet.hairlineWidth, gap: 12 },
+  content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40, gap: 12 },
+  hero: {
+    padding: 16,
+    borderRadius: 28,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.22)',
+    gap: 12,
+    overflow: 'hidden',
+  },
+  heroGlow: {
+    position: 'absolute',
+    borderRadius: 999,
+    shadowOffset: { width: 0, height: 0 },
+    shadowRadius: 32,
+    shadowOpacity: 0.45,
+  },
+  heroGlowTeal: {
+    width: 220,
+    height: 220,
+    top: -110,
+    right: -72,
+    backgroundColor: '#0D9488',
+    opacity: 0.55,
+    shadowColor: '#0D9488',
+  },
+  heroGlowAmber: {
+    width: 180,
+    height: 180,
+    bottom: -112,
+    right: -74,
+    backgroundColor: '#F59E0B',
+    opacity: 0.28,
+    shadowColor: '#F59E0B',
+  },
+  heroGlowLight: {
+    width: 160,
+    height: 160,
+    top: -100,
+    left: -90,
+    backgroundColor: '#FFFFFF',
+    opacity: 0.06,
+  },
   heroHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   logoMark: { width: 44, height: 44, borderRadius: 12 },
   heroTitleWrap: { flex: 1 },
-  title: { fontFamily: fonts.display, ...typeScale.headline, letterSpacing: -0.3 },
+  title: { fontFamily: fonts.displaySemi, ...typeScale.headline, letterSpacing: -0.3 },
   subtitle: { fontFamily: fonts.body, ...typeScale.sub, marginTop: 2 },
-  offlineNote: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  offlineText: { fontFamily: fonts.bodySemi, ...typeScale.caption },
-  gauge: { height: 154, alignSelf: 'center', width: 280 },
-  gaugeDot: { position: 'absolute', width: 7, height: 7, borderRadius: 4 },
-  gaugeCenter: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
+  accessChip: {
+    minHeight: 32,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    backgroundColor: 'rgba(255,255,255,0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.22)',
+  },
+  accessText: { fontFamily: fonts.bodySemi, ...typeScale.caption },
+  heroMetrics: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 8 },
+  heroMetric: { flex: 1, gap: 2 },
+  metricLabel: { fontFamily: fonts.bodySemi, ...typeScale.caption },
   storageValue: {
-    fontFamily: fonts.display,
+    fontFamily: fonts.displaySemi,
     ...typeScale.display,
-    letterSpacing: -0.8,
+    letterSpacing: -0.6,
     fontVariant: ['tabular-nums'],
   },
-  storageTotal: { fontFamily: fonts.body, ...typeScale.sub },
-  storageNote: { fontFamily: fonts.body, ...typeScale.caption, textAlign: 'center' },
+  reclaimValue: {
+    fontFamily: fonts.displaySemi,
+    ...typeScale.headline,
+    letterSpacing: -0.4,
+    fontVariant: ['tabular-nums'],
+  },
+  metricHint: { fontFamily: fonts.body, ...typeScale.caption },
+  heroDivider: { width: 1, height: 64, backgroundColor: 'rgba(255,255,255,0.22)' },
+  heroChip: {
+    alignSelf: 'flex-start',
+    minHeight: 32,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    backgroundColor: 'rgba(255,255,255,0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.22)',
+  },
+  heroChipText: { fontFamily: fonts.bodySemi, ...typeScale.caption },
   trashBanner: {
-    minHeight: 60,
-    borderRadius: 16,
+    minHeight: 76,
+    borderRadius: 20,
     borderWidth: 1,
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -433,16 +529,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
+  trashIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   trashTextWrap: { flex: 1 },
-  trashTitle: { fontFamily: fonts.bodySemi, ...typeScale.body },
-  trashSubtitle: { fontFamily: fonts.body, ...typeScale.sub },
-  section: { gap: 4 },
-  sectionTitle: { fontFamily: fonts.bodySemi, ...typeScale.title, marginBottom: 8 },
+  trashTitle: { fontFamily: fonts.bodySemi, ...typeScale.title },
+  trashSubtitle: { fontFamily: fonts.body, ...typeScale.caption },
+  reviewPill: {
+    minHeight: 44,
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#047857',
+  },
+  reviewPillText: { fontFamily: fonts.bodySemi, ...typeScale.sub, color: '#FFFFFF' },
+  section: { gap: 12 },
+  sectionTitle: { fontFamily: fonts.bodySemi, ...typeScale.title },
   modeSwitch: {
     flexDirection: 'row',
     borderRadius: 16,
     padding: 4,
-    marginBottom: 8,
   },
   modeOption: {
     flex: 1,
@@ -455,45 +566,51 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   modeLabel: { fontFamily: fonts.bodySemi, ...typeScale.sub },
-  modeNote: { fontFamily: fonts.body, ...typeScale.sub, marginBottom: 12 },
-  categoryFirst: {
-    minHeight: 72,
-    borderTopWidth: 1,
-    borderTopColor: 'transparent',
-    paddingHorizontal: 2,
+  modeNote: { fontFamily: fonts.body, ...typeScale.sub },
+  categoryList: { gap: 12 },
+  categoryCard: {
+    minHeight: 82,
+    borderRadius: 20,
+    borderWidth: 1,
+    paddingHorizontal: 12,
     paddingVertical: 12,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
   },
-  categoryRow: {
-    minHeight: 68,
-    paddingHorizontal: 2,
-    paddingVertical: 12,
-    flexDirection: 'row',
+  categoryIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
-    gap: 12,
+    justifyContent: 'center',
   },
   categoryText: { flex: 1 },
-  categoryTitle: { fontFamily: fonts.bodySemi, ...typeScale.body },
-  categorySubtitle: { fontFamily: fonts.body, ...typeScale.caption },
+  categoryTitle: { fontFamily: fonts.bodySemi, ...typeScale.title },
+  categorySubtitle: { fontFamily: fonts.body, ...typeScale.sub },
   countText: {
-    maxWidth: 128,
+    maxWidth: 96,
     textAlign: 'right',
     fontFamily: fonts.mono,
     ...typeScale.caption,
     fontVariant: ['tabular-nums'],
   },
-  statsCard: { borderTopWidth: 1, paddingTop: 18, gap: 12 },
+  statsCard: {
+    borderRadius: 20,
+    borderWidth: 1,
+    padding: 16,
+    gap: 12,
+  },
   statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
   statBox: { flexBasis: '45%', flexGrow: 1, gap: 2 },
   statValue: {
     fontFamily: fonts.displaySemi,
-    fontSize: 24,
+    fontSize: 26,
     lineHeight: 30,
     fontVariant: ['tabular-nums'],
   },
-  freedValue: { fontFamily: fonts.display, ...typeScale.display },
+  freedValue: { fontFamily: fonts.displaySemi, ...typeScale.headline },
   statLabel: { fontFamily: fonts.body, ...typeScale.sub },
   footerNote: { fontFamily: fonts.body, ...typeScale.sub },
 });
