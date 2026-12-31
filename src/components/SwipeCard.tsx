@@ -126,7 +126,7 @@ export function SwipeCard({
         rotate: `${interpolate(
           translateX.value,
           [-width, width],
-          [-7, 7],
+          [-4, 4],
           Extrapolation.CLAMP,
         )}deg`,
       },
@@ -188,13 +188,13 @@ export function SwipeCard({
   return (
     <View style={styles.stack}>
       <Animated.View pointerEvents="none" style={[styles.reveal, styles.revealKeep, keepRevealStyle]}>
-        <Ionicons name="folder-open-outline" size={64} color="#4ADE80" />
+        <Ionicons name="folder-open-outline" size={56} color="#4ADE80" />
         <Text style={[styles.revealText, { color: '#4ADE80' }]}>Simpan</Text>
       </Animated.View>
       <Animated.View
         pointerEvents="none"
         style={[styles.reveal, styles.revealTrash, trashRevealStyle]}>
-        <Ionicons name="trash" size={64} color="#F87171" />
+        <Ionicons name="trash" size={56} color="#F87171" />
         <Text style={[styles.revealText, { color: '#F87171' }]}>Buang</Text>
       </Animated.View>
       {nextItem ? (
@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
     right: 12,
     top: 12,
     bottom: 12,
-    borderRadius: 20,
+    borderRadius: 24,
     borderWidth: 1,
     overflow: 'hidden',
   },
@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
     zIndex: 2,
     elevation: 2,
     flex: 1,
-    borderRadius: 20,
+    borderRadius: 24,
     borderWidth: 1,
     overflow: 'hidden',
   },
@@ -291,14 +291,16 @@ const styles = StyleSheet.create({
     right: 0,
     top: 0,
     bottom: 0,
-    borderRadius: 20,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.06)',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 10,
+    gap: 12,
   },
-  revealKeep: { backgroundColor: '#052E22', alignItems: 'flex-start', paddingLeft: 36 },
-  revealTrash: { backgroundColor: '#3B0A0A', alignItems: 'flex-end', paddingRight: 36 },
-  revealText: { fontFamily: fonts.displaySemi, fontSize: 40, lineHeight: 44, letterSpacing: -0.2 },
+  revealKeep: { backgroundColor: '#052E22', alignItems: 'flex-start', paddingLeft: 28 },
+  revealTrash: { backgroundColor: '#3B0A0A', alignItems: 'flex-end', paddingRight: 28 },
+  revealText: { fontFamily: fonts.displaySemi, fontSize: 32, lineHeight: 38, letterSpacing: -0.2 },
   playButton: {
     position: 'absolute',
     zIndex: 3,
