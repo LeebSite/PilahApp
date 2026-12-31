@@ -21,7 +21,7 @@ export function PrimaryButton({
 }) {
   const theme = useTheme();
   const background = destructive ? theme.trashSolid : theme.primary;
-  const foreground = destructive ? '#FFFFFF' : theme.onPrimary;
+  const foreground = theme.onPrimary;
   return (
     <Pressable
       accessibilityRole="button"
@@ -90,10 +90,15 @@ export function StateView({
   summaryLabel?: string;
 }) {
   const theme = useTheme();
+  const isSuccess = icon.startsWith('checkmark');
   return (
     <View style={styles.state}>
       {loading ? (
-        <ActivityIndicator size="large" color={theme.text} />
+        <ActivityIndicator size="large" color={theme.primary} />
+      ) : isSuccess ? (
+        <View style={[styles.successIcon, { backgroundColor: theme.primaryContainer }]}>
+          <Ionicons name={icon} size={30} color={theme.primary} />
+        </View>
       ) : (
         <Ionicons name={icon} size={30} color={theme.textMuted} />
       )}
@@ -119,7 +124,7 @@ export function StateView({
 const styles = StyleSheet.create({
   primaryButton: {
     minHeight: 56,
-    borderRadius: 16,
+    borderRadius: 999,
     paddingHorizontal: 20,
     flexDirection: 'row',
     alignItems: 'center',
@@ -144,6 +149,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 32,
     gap: 12,
+  },
+  successIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   stateSummary: { alignItems: 'center', gap: 2 },
   stateSummaryValue: {
