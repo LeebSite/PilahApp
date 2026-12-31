@@ -45,7 +45,10 @@ export function DuplicatesScreen({
             accessibilityRole="button"
             accessibilityLabel="Kembali ke dashboard"
             onPress={onBack}
-            style={styles.backButton}>
+            style={[
+              styles.backButton,
+              { backgroundColor: theme.surface, borderColor: theme.border },
+            ]}>
             <Ionicons name="chevron-back" size={24} color={theme.text} />
           </Pressable>
           <View style={styles.headerText}>
@@ -77,7 +80,11 @@ export function DuplicatesScreen({
           </StateView>
         ) : (
           <>
-            <View style={[styles.summary, { borderBottomColor: theme.border }]}>
+            <View
+              style={[
+                styles.summary,
+                { backgroundColor: theme.surface, borderColor: theme.border },
+              ]}>
               <Text style={[styles.summaryValue, { color: theme.text }]}>
                 {formatBytes(totalReclaimable)}
               </Text>
@@ -110,8 +117,7 @@ function DuplicateGroupCard({
   return (
     <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
       <View style={styles.cardHeader}>
-        <View
-          style={styles.kindBadge}>
+        <View style={[styles.kindBadge, { backgroundColor: theme.surfaceMuted }]}>
           <Text
             style={[
               styles.kindText,
@@ -169,19 +175,26 @@ function Thumb({ item, suggested }: { item: MediaItem; suggested: boolean }) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  content: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 40, gap: 16 },
+  content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 40, gap: 12 },
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   backButton: {
     width: 44,
     height: 44,
+    borderRadius: 16,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: -12,
   },
   headerText: { flex: 1, gap: 4 },
-  title: { fontFamily: fonts.display, fontSize: 26, lineHeight: 30 },
+  title: { fontFamily: fonts.displaySemi, fontSize: 26, lineHeight: 30 },
   subtitle: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
-  summary: { gap: 2, paddingBottom: 8, borderBottomWidth: StyleSheet.hairlineWidth },
+  summary: {
+    gap: 2,
+    padding: 16,
+    borderRadius: 20,
+    borderWidth: 1,
+  },
   summaryValue: {
     fontFamily: fonts.display,
     fontSize: 40,
@@ -196,12 +209,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 12,
   },
-  kindBadge: { paddingVertical: 4 },
+  kindBadge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
   kindText: { fontFamily: fonts.bodySemi, fontSize: 12 },
-  cardMeta: { fontFamily: fonts.bodySemi, fontSize: 12 },
+  cardMeta: { fontFamily: fonts.mono, fontSize: 12, fontVariant: ['tabular-nums'] },
   thumbs: { gap: 10, paddingRight: 4 },
   thumbWrap: { width: 96, gap: 4 },
-  thumb: { width: 96, height: 96, borderRadius: 12, backgroundColor: '#00000022' },
+  thumb: { width: 96, height: 96, borderRadius: 16, backgroundColor: '#00000022' },
   keepBadge: {
     position: 'absolute',
     top: 6,
@@ -213,7 +226,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
   },
-  keepText: { fontFamily: fonts.bodySemi, fontSize: 11 },
-  thumbMeta: { fontFamily: fonts.mono, fontSize: 11 },
-  cardNote: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
+  keepText: { fontFamily: fonts.bodySemi, fontSize: 12 },
+  thumbMeta: { fontFamily: fonts.mono, fontSize: 12 },
+  cardNote: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
 });

@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { GhostButton, PrimaryButton, StateView } from '../components/ui';
 import { formatBytes, formatDuration, totalKnownBytes } from '../lib/format';
-import { fonts, useTheme } from '../theme';
+import { fonts, typeScale, useTheme } from '../theme';
 import type { MediaItem } from '../types';
 
 export function ReviewScreen({
@@ -66,7 +66,11 @@ export function ReviewScreen({
             contentContainerStyle={styles.grid}
             columnWrapperStyle={styles.gridRow}
             ListHeaderComponent={
-              <View style={styles.summary}>
+              <View
+                style={[
+                  styles.summary,
+                  { backgroundColor: theme.surface, borderColor: theme.border },
+                ]}>
                 <Text style={[styles.total, { color: theme.text }]}>
                   {formatBytes(total)}
                 </Text>
@@ -117,9 +121,9 @@ export function ReviewScreen({
           />
 
           <View style={[styles.footer, { borderTopColor: theme.border, backgroundColor: theme.background }]}>
-            <View style={[styles.warning, { backgroundColor: theme.surfaceMuted, borderColor: theme.border }]}>
-              <Ionicons name="information-circle-outline" size={18} color={theme.textMuted} />
-              <Text style={[styles.warningText, { color: theme.textMuted }]}>
+            <View style={[styles.warning, { backgroundColor: theme.warningBackground, borderColor: theme.border }]}>
+              <Ionicons name="information-circle-outline" size={18} color={theme.warningText} />
+              <Text style={[styles.warningText, { color: theme.warningText }]}>
                 Item masuk Recently Deleted selama 30 hari. Jika iCloud Photos aktif, penghapusan
                 berlaku juga di perangkat lain.
               </Text>
@@ -141,24 +145,29 @@ export function ReviewScreen({
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 12 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12 },
   headerButton: { width: 44, height: 44, borderRadius: 16, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   headerText: { flex: 1 },
-  title: { fontFamily: fonts.displaySemi, fontSize: 26, lineHeight: 30 },
-  subtitle: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
-  grid: { paddingHorizontal: 20, paddingBottom: 16, gap: 8 },
+  title: { fontFamily: fonts.displaySemi, ...typeScale.headline },
+  subtitle: { fontFamily: fonts.body, ...typeScale.sub },
+  grid: { paddingHorizontal: 16, paddingBottom: 16, gap: 8 },
   gridRow: { gap: 8 },
-  summary: { gap: 2, paddingVertical: 8, marginBottom: 8 },
+  summary: {
+    gap: 2,
+    padding: 16,
+    borderRadius: 20,
+    borderWidth: 1,
+    marginBottom: 8,
+  },
   total: {
     fontFamily: fonts.display,
-    fontSize: 40,
-    lineHeight: 44,
+    ...typeScale.display,
     fontVariant: ['tabular-nums'],
   },
-  totalLabel: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
-  note: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, marginTop: 4 },
-  message: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 20 },
-  cell: { flex: 1, aspectRatio: 1, borderRadius: 12, overflow: 'hidden' },
+  totalLabel: { fontFamily: fonts.body, ...typeScale.sub },
+  note: { fontFamily: fonts.body, ...typeScale.sub, marginTop: 4 },
+  message: { fontFamily: fonts.bodySemi, ...typeScale.sub },
+  cell: { flex: 1, aspectRatio: 1, borderRadius: 16, overflow: 'hidden' },
   videoBadge: {
     position: 'absolute',
     right: 6,
@@ -168,7 +177,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 2,
   },
-  videoBadgeText: { fontFamily: fonts.mono, color: '#FFFFFF', fontSize: 10, lineHeight: 14 },
+  videoBadgeText: { fontFamily: fonts.mono, color: '#FFFFFF', fontSize: 12, lineHeight: 16 },
   sizeBadge: {
     position: 'absolute',
     left: 6,
@@ -178,7 +187,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 2,
   },
-  sizeBadgeText: { fontFamily: fonts.mono, color: '#FFFFFF', fontSize: 10, lineHeight: 14 },
+  sizeBadgeText: { fontFamily: fonts.mono, color: '#FFFFFF', fontSize: 12, lineHeight: 16 },
   removeButton: {
     position: 'absolute',
     right: 6,
@@ -190,7 +199,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'rgba(0,0,0,0.65)',
   },
-  footer: { borderTopWidth: 1, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 8, gap: 10 },
+  footer: { borderTopWidth: 1, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8, gap: 10 },
   warning: {
     borderRadius: 12,
     borderWidth: 1,
@@ -200,5 +209,5 @@ const styles = StyleSheet.create({
     gap: 10,
     alignItems: 'flex-start',
   },
-  warningText: { flex: 1, fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
+  warningText: { flex: 1, fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
 });

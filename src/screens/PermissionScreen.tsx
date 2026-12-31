@@ -32,7 +32,7 @@ export function PermissionScreen({
             style={styles.logoMark}
             accessibilityLabel="Logo Pilah"
           />
-          <Text style={[styles.brand, { color: theme.primary }]}>Pilah</Text>
+          <Text style={[styles.brand, { color: theme.isDark ? theme.keep : theme.primary }]}>Pilah</Text>
         </View>
 
         <View>
@@ -45,9 +45,17 @@ export function PermissionScreen({
           </Text>
         </View>
 
-        <View style={styles.trustList}>
+        <View
+          style={[
+            styles.trustList,
+            { backgroundColor: theme.surface, borderColor: theme.border },
+          ]}>
           <View style={styles.row}>
-            <Ionicons name="phone-portrait-outline" size={20} color={theme.primary} />
+            <Ionicons
+              name="phone-portrait-outline"
+              size={20}
+              color={theme.isDark ? theme.keep : theme.primary}
+            />
             <Text style={[styles.rowText, { color: theme.textMuted }]}>
               Semua proses berjalan di iPhone kamu. Foto tidak diunggah ke mana pun.
             </Text>
@@ -100,7 +108,7 @@ export function PermissionScreen({
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     paddingTop: 24,
     paddingBottom: 32,
     gap: 28,
@@ -115,16 +123,21 @@ const styles = StyleSheet.create({
   },
   brand: { fontFamily: fonts.bodySemi, fontSize: 18, letterSpacing: -0.1 },
   title: {
-    fontFamily: fonts.display,
+    fontFamily: fonts.displaySemi,
     fontSize: 26,
     lineHeight: 30,
     letterSpacing: -0.3,
     marginBottom: 12,
   },
   body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 22 },
-  trustList: { gap: 20 },
+  trustList: {
+    gap: 20,
+    borderWidth: 1,
+    borderRadius: 20,
+    padding: 16,
+  },
   row: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
   rowText: { flex: 1, fontFamily: fonts.body, fontSize: 14, lineHeight: 20, paddingTop: 1 },
   actions: { gap: 12 },
-  note: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
+  note: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
 });
