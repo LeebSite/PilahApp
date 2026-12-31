@@ -187,7 +187,7 @@ export function SwipeCard({
   return (
     <View style={styles.stack}>
       <Animated.View pointerEvents="none" style={[styles.reveal, styles.revealKeep, keepRevealStyle]}>
-        <Ionicons name="thumbs-up" size={64} color="#4ADE80" />
+        <Ionicons name="folder-open-outline" size={64} color="#4ADE80" />
         <Text style={[styles.revealText, { color: '#4ADE80' }]}>Simpan</Text>
       </Animated.View>
       <Animated.View
@@ -214,7 +214,11 @@ export function SwipeCard({
       ) : null}
       <GestureDetector gesture={pan}>
         <Animated.View
-          style={[styles.card, { backgroundColor: '#000000', borderColor: theme.border }, cardStyle]}
+          style={[
+            styles.card,
+            { backgroundColor: '#000000', borderColor: 'rgba(255,255,255,0.16)' },
+            cardStyle,
+          ]}
           accessibilityLabel={`Pratinjau ${item.mediaType === 'video' ? 'video' : 'foto'} ${item.filename ?? ''}`}>
           {videoUri ? (
             <VideoPreview
@@ -298,11 +302,13 @@ const styles = StyleSheet.create({
     position: 'absolute',
     zIndex: 3,
     alignSelf: 'center',
-    top: '42%',
-    width: 76,
-    height: 76,
-    borderRadius: 38,
-    backgroundColor: 'rgba(0,0,0,0.55)',
+    top: '44%',
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.16)',
+    backgroundColor: 'rgba(22,28,26,0.88)',
     alignItems: 'center',
     justifyContent: 'center',
   },

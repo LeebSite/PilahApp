@@ -83,7 +83,7 @@ export function SwipeScreen({
               style={[
                 styles.progressFill,
                 {
-                  backgroundColor: theme.primary,
+                  backgroundColor: theme.isDark ? theme.keep : theme.primary,
                   width: `${items.length === 0 ? 0 : (Math.min(index + 1, items.length) / items.length) * 100}%`,
                 },
               ]}
@@ -190,7 +190,7 @@ export function SwipeScreen({
                 styles.actionButton,
                 { borderColor: theme.keep, backgroundColor: theme.surface, opacity: pressed ? 0.75 : 1 },
               ]}>
-              <Ionicons name="checkmark" size={22} color={theme.keep} />
+              <Ionicons name="folder-outline" size={22} color={theme.keep} />
               <Text style={[styles.actionText, { color: theme.keep }]}>Simpan</Text>
             </Pressable>
           </View>
@@ -205,14 +205,14 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
+    paddingHorizontal: 16,
     paddingVertical: 8,
-    gap: 4,
+    gap: 8,
   },
   headerButton: {
     width: 44,
     height: 44,
-    borderRadius: 16,
+    borderRadius: 22,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   markedSummaryText: { fontFamily: fonts.bodySemi, ...typeScale.caption },
-  cardWrap: { flex: 1, paddingHorizontal: 16, paddingVertical: 10 },
+  cardWrap: { flex: 1, paddingHorizontal: 20, paddingVertical: 12 },
   actions: {
     flexDirection: 'row',
     gap: 12,
