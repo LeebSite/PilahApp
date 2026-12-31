@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { GhostButton, PrimaryButton, StateView } from '../components/ui';
 import { formatBytes, formatDuration, totalKnownBytes } from '../lib/format';
+import { resolveMediaUri } from '../lib/mediaUri';
 import { fonts, typeScale, useTheme } from '../theme';
 import type { MediaItem } from '../types';
 
@@ -89,7 +90,7 @@ export function ReviewScreen({
             renderItem={({ item }) => (
               <View style={[styles.cell, { backgroundColor: theme.surfaceMuted }]}>
                 <Image
-                  source={{ uri: item.id }}
+                  source={{ uri: resolveMediaUri(item.id) }}
                   style={StyleSheet.absoluteFill}
                   resizeMode="cover"
                   accessibilityLabel={`Pratinjau ${item.filename ?? 'media'}`}

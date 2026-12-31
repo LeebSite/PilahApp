@@ -15,6 +15,7 @@ import {
 
 import { isLikelyCameraMedia } from '../lib/cameraMedia';
 import { isExcludedFromSession, type DecisionRecord } from '../lib/decisions';
+import { resolveMediaUri } from '../lib/mediaUri';
 import {
   findExactCandidates,
   findSimilarGroups,
@@ -444,7 +445,7 @@ export async function loadDuplicateGroups(
 export function resolveVideoUri(item: MediaItem): string {
   // expo-video memutar URI PHAsset (ph://...) lewat PhotoKit. Jalur file
   // hasil getUri() berada di sandbox Photos dan ditolak AVPlayer.
-  return item.id.startsWith('ph://') || item.id.includes('://') ? item.id : `ph://${item.id}`;
+  return resolveMediaUri(item.id);
 }
 
 export async function resolveVideoFileUri(item: MediaItem): Promise<string> {

@@ -24,6 +24,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { formatBytes, formatDate, formatDuration } from '../lib/format';
+import { resolveMediaUri } from '../lib/mediaUri';
 import { resolveVideoFileUri, resolveVideoUri } from '../services/media';
 import { fonts, useTheme } from '../theme';
 import type { Decision, MediaItem } from '../types';
@@ -206,7 +207,7 @@ export function SwipeCard({
           importantForAccessibility="no-hide-descendants"
           pointerEvents="none">
           <Image
-            source={{ uri: nextItem.id }}
+            source={{ uri: resolveMediaUri(nextItem.id) }}
             style={[StyleSheet.absoluteFill, styles.nextImage]}
             resizeMode="cover"
           />
@@ -227,7 +228,7 @@ export function SwipeCard({
             />
           ) : (
             <Image
-              source={{ uri: item.id }}
+              source={{ uri: resolveMediaUri(item.id) }}
               style={StyleSheet.absoluteFill}
               resizeMode="contain"
               accessibilityIgnoresInvertColors

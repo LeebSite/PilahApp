@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { GhostButton, PrimaryButton, StateView } from '../components/ui';
 import type { DuplicateGroup } from '../lib/duplicates';
 import { formatBytes, formatDate } from '../lib/format';
+import { resolveMediaUri } from '../lib/mediaUri';
 import { fonts, useTheme } from '../theme';
 import type { MediaItem } from '../types';
 
@@ -156,7 +157,7 @@ function Thumb({ item, suggested }: { item: MediaItem; suggested: boolean }) {
   const theme = useTheme();
   return (
     <View style={styles.thumbWrap}>
-      <Image source={{ uri: item.id }} style={styles.thumb} resizeMode="cover" />
+      <Image source={{ uri: resolveMediaUri(item.id) }} style={styles.thumb} resizeMode="cover" />
       {suggested ? (
         <View style={[styles.keepBadge, { backgroundColor: theme.keepContainer }]}>
           <Ionicons name="checkmark" size={12} color={theme.keep} />
